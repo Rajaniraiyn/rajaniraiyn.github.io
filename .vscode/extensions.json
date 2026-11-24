@@ -1,0 +1,7 @@
+{
+  "recommendations": [
+    "TypeScriptTeam.native-preview",
+    "unifiedjs.vscode-mdx",
+    "bradlc.vscode-tailwindcss"
+  ]
+}

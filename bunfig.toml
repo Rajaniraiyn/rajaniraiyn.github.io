@@ -1,0 +1,8 @@
+[run]
+bun = true
+
+[fmt]
+ignorePatterns = ["src/file-routes.d.ts", ".claude/skills/"]
+
+[test]
+preload = ["./test/preload.ts"]

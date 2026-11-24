@@ -1,0 +1,40 @@
+diff --git a/dist/convention.js b/dist/convention.js
+index 5753132365ebab2d35ad15ddee8f77219dc18c12..6c9555ac909313dacaf34346a11ccbc5b7ae5629 100644
+--- a/dist/convention.js
++++ b/dist/convention.js
+@@ -81,7 +81,8 @@ export class PageFileSystemRouter extends BaseFileSystemRouter {
+                         pick: ["$css"]
+                     }
+                     : undefined,
+-                $$route: undefined,
++                // The compiled page's `route` export (its front-matter as `info`).
++                $$route: { src: src, pick: ["route"] },
+                 path
+             };
+         }
+diff --git a/dist/vite/types.js b/dist/vite/types.js
+index 6038c288b53b50f204ad6a9e73249d7b25d1e4ca..514cdbd2bd78f82c5a38c399ca7947995f1a0dc5 100644
+--- a/dist/vite/types.js
++++ b/dist/vite/types.js
+@@ -44,8 +44,10 @@ const REF_TYPES = `  /** A code-split ref: the delivery adapter emits it as a dy
+     id: string;
+     children?: readonly FileRouteTreeEntry[];
+   }`;
+-/** Extensions TypeScript can resolve through a `typeof import(...)`. */
+-const TYPED_MODULE = /\.([mc]?[jt]sx?)$/;
++/** Extensions TypeScript can resolve through a `typeof import(...)`; `.md`/`.mdx` through a content mapper. */
++const TYPED_MODULE = /\.([mc]?[jt]sx?|mdx?)$/;
++/** Extensions dropped from import specifiers (TypeScript resolves them without one). */
++const SCRIPT_EXTENSION = /\.([mc]?[jt]sx?)$/;
+ /**
+  * Types a ref by its picked exports, keeping the module's `default` and
+  * `route` types so an emission adapter can read either without a cast.
+@@ -58,7 +60,7 @@ function refType(ref, kind, from) {
+     const picks = ref.pick.filter(pick => pick !== "$css").map(pick => JSON.stringify(pick));
+     if (!picks.length)
+         return name;
+-    let specifier = normalizePath(relative(from, ref.src)).replace(TYPED_MODULE, "");
++    let specifier = normalizePath(relative(from, ref.src)).replace(SCRIPT_EXTENSION, "");
+     if (!specifier.startsWith("."))
+         specifier = `./${specifier}`;
+     const moduleType = `typeof import(${JSON.stringify(specifier)})`;

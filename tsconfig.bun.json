@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": ["bun"],
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo/bun.tsbuildinfo"
+  },
+  "include": ["vite.config.ts", "tools", "test", "scripts"],
+  "exclude": ["test/dom.tsx"]
+}

@@ -1,0 +1,88 @@
+@layer ui-sdk, theme, base, utilities;
+
+@import "./tailwind.css";
+
+:root {
+  --ui-background: light-dark(var(--color-white), var(--color-neutral-950));
+  --ui-foreground: light-dark(
+    var(--color-neutral-950),
+    var(--color-neutral-50)
+  );
+  --ui-muted: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+  --ui-muted-foreground: light-dark(
+    var(--color-neutral-500),
+    var(--color-neutral-400)
+  );
+  --ui-primary: light-dark(var(--color-neutral-900), var(--color-neutral-50));
+  --ui-primary-foreground: light-dark(
+    var(--color-neutral-50),
+    var(--color-neutral-900)
+  );
+  --ui-border: light-dark(var(--color-neutral-200), var(--color-neutral-800));
+  --ui-ring: light-dark(var(--color-neutral-500), var(--color-neutral-400));
+  --ui-radius: var(--radius-lg);
+}
+
+@theme inline {
+  --color-background: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-primary: var(--ui-primary);
+  --color-primary-foreground: var(--ui-primary-foreground);
+  --color-border: var(--ui-border);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    line-height: 1.5;
+    /* Mixed-in fonts (code, emoji, a loading web font's fallback) match the body font's x-height. */
+    font-size-adjust: from-font;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+
+  :where(p, li, blockquote) {
+    text-wrap: pretty;
+  }
+
+  /* One focus indicator for everything: buttons, nav and Markdown links. */
+  :where(:focus-visible) {
+    outline: 2px solid var(--ui-ring);
+    outline-offset: 2px;
+  }
+
+  :where(a) {
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Browsers shrink monospace to 13px. */
+  :where(code, kbd, samp, pre) {
+    font-family: ui-monospace, monospace;
+    font-size: 1em;
+  }
+
+  :where(img, picture, video, svg) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  :where(input, button, textarea, select) {
+    font: inherit;
+    color: inherit;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+}

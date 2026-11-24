@@ -1,0 +1,74 @@
+diff --git a/dist/crawl.js b/dist/crawl.js
+index 50c7551b70dd904af7908a1342b261dbddfba83e..04afa22b3ca48dbcfe2bb4f4c1eff2452cdf785d 100644
+--- a/dist/crawl.js
++++ b/dist/crawl.js
+@@ -3,7 +3,7 @@ import { dirname, resolve } from "node:path";
+ import { extractLinks, normalizeLink, normalizeRoute, splitRoute } from "./links.js";
+ import { outputFilename } from "./output.js";
+ const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+-async function resolveSeeds(pages, origin, links) {
++async function resolveSeeds(pages, origin, links, base) {
+     const source = typeof pages === "function" ? await pages() : (pages ?? ["/"]);
+     // Seeds are spelled by people and route manifests — `about/`, `/a#top`,
+     // `/posts?page=2` — and get the same normalization a crawled link does,
+@@ -13,7 +13,8 @@ async function resolveSeeds(pages, origin, links) {
+     const byPath = new Map();
+     for (const entry of source) {
+         const spelled = typeof entry === "string" ? entry : entry.path;
+-        const path = normalizeRoute(new URL(spelled, origin), links);
++        // seeds are app paths: `/` is the base
++        const path = normalizeRoute(new URL(spelled.replace(/^\//, ""), new URL(base, origin)), links);
+         const page = typeof entry === "string" ? { path } : { ...entry, path };
+         if (!byPath.has(page.path))
+             byPath.set(page.path, page);
+@@ -27,7 +28,7 @@ async function resolveSeeds(pages, origin, links) {
+  * identical loop.
+  */
+ export async function runPrerender(options) {
+-    const { transport, outDir, mode = "static", buildId, crawlLinks = true, hintHeader = "x-prerender", filter, keepQuery = false, concurrency = 8, interval = 0, retries = 2, retryDelay = 500, failOnError = true, 
++    const { transport, outDir, mode = "static", base = "/", buildId, crawlLinks = true, hintHeader = "x-prerender", filter, keepQuery = false, concurrency = 8, interval = 0, retries = 2, retryDelay = 500, failOnError = true, 
+     // hybrid's crawl bakes data; writing its HTML would shadow live SSR
+     emitPages = mode === "static", autoSubfolderIndex = true, origin = "http://localhost", onRendered, integrations = [], 
+     // an integration turning redirects into host rules makes stubs
+@@ -67,7 +68,10 @@ export async function runPrerender(options) {
+             return false;
+         return entry.emit ?? (typeof emitPages === "function" ? emitPages(entry.path) : emitPages);
+     };
+-    const seeds = await resolveSeeds(options.pages, originUrl, links);
++    const seeds = await resolveSeeds(options.pages, originUrl, links, base);
++    // routes are normalized without a trailing slash; the base's root is `root` itself
++    const root = base.replace(/\/$/, "");
++    const inBase = (path) => path === root || path.startsWith(`${root}/`);
+     const seen = new Set(seeds.map(page => page.path));
+     const queue = [...seeds];
+     // Provenance: which pages named each discovered path. Recorded for every
+@@ -82,7 +86,7 @@ export async function runPrerender(options) {
+         if (!sources)
+             referrers.set(path, (sources = new Set()));
+         sources.add(from);
+-        if (seen.has(path) || (filter && !filter(path)))
++        if (seen.has(path) || !inBase(path) || (filter && !filter(path)))
+             return;
+         seen.add(path);
+         queue.push({ path });
+@@ -179,7 +183,7 @@ export async function runPrerender(options) {
+             skipped.push({ path: entry.path, error: failure, referrers: [] });
+             return;
+         }
+-        const filename = entry.filename ?? outputFilename(splitRoute(entry.path).pathname, autoSubfolderIndex);
++        const filename = entry.filename ?? outputFilename((splitRoute(entry.path).pathname.slice(root.length) || "/"), autoSubfolderIndex);
+         const hints = response.headers.get(hintHeader);
+         if (hints) {
+             for (const hint of hints.split(",")) {
+diff --git a/dist/vite.js b/dist/vite.js
+index d10c59f722f4052894cc414948f0073eddff9a82..c83c592a27afad4048f1c5d64e490270a45be541 100644
+--- a/dist/vite.js
++++ b/dist/vite.js
+@@ -101,6 +101,7 @@ export function prerender(options = {}) {
+                     mode,
+                     buildId,
+                     transport,
++                    base: crawl.base ?? builder.config.base,
+                     outDir: clientOut
+                 });
+                 const written = result.pages.filter(page => page.emitted).length;

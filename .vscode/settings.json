@@ -1,0 +1,10 @@
+{
+  // On Windows, set js/ts.tsdk.path in your user settings to the platform package:
+  // node_modules/.bun/@tsrs+win32-x64@<version>/node_modules/@tsrs/win32-x64
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "./node_modules/tsrs/tsdk",
+  "js/ts.contentMappers.enabled": true,
+  "mdx.server.enable": false,
+  "files.associations": { "*.css": "tailwindcss" },
+  "tailwindCSS.classFunctions": ["cn"]
+}

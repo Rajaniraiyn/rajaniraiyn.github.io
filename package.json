@@ -1,0 +1,61 @@
+{
+  "name": "rajaniraiyn.dev",
+  "homepage": "https://rajaniraiyn.dev/",
+  "description": "Generalist builder of software & intelligent systems.",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "bun scripts/preview.ts",
+    "check": "tsrs -b --fast --runExternalCode",
+    "test": "bun test --conditions browser"
+  },
+  "dependencies": {
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.3",
+    "@ui-sdk/core": "^0.1.0-beta.16",
+    "@ui-sdk/solid": "^0.1.0-beta.16",
+    "filesystem-routing": "catalog:",
+    "solid-js": "^2.0.3"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@mdream/js": "^2.2.0",
+    "@site/cn": "workspace:*",
+    "@site/mdx": "workspace:*",
+    "@solidjs/compiler": "2.0.2",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@tailwindcss/vite": "catalog:",
+    "@testing-library/dom": "^10.4.2",
+    "@types/bun": "catalog:",
+    "baseline-browser-mapping": "^2.11.39",
+    "beasties": "^0.5.5",
+    "mdream": "^2.2.0",
+    "prerender-crawler": "^0.3.0",
+    "tailwindcss": "catalog:",
+    "tsrs": "7.1.0-beta.tsrs4",
+    "vite": "catalog:"
+  },
+  "workspaces": {
+    "packages": [
+      "tools/*"
+    ],
+    "catalog": {
+      "@tailwindcss/node": "^4.3.5",
+      "@tailwindcss/vite": "^4.3.5",
+      "@types/bun": "^1.4.5",
+      "filesystem-routing": "^0.5.0",
+      "magic-string": "^0.30.21",
+      "tailwindcss": "^4.3.5",
+      "vite": "^8.3.8"
+    }
+  },
+  "patchedDependencies": {
+    "filesystem-routing@0.5.0": "patches/filesystem-routing@0.5.0.patch",
+    "beasties@0.5.5": "patches/beasties@0.5.5.patch",
+    "prerender-crawler@0.3.0": "patches/prerender-crawler@0.3.0.patch"
+  }
+}

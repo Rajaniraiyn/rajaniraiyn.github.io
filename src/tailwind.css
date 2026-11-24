@@ -1,0 +1,4 @@
+/* Kept apart: Zed's CSS grammar can't parse layer(), source() or @source. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("./");
+@source not "./**/*.test.tsx";

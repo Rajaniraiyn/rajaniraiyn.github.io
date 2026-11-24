@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.web.json",
+  "compilerOptions": {
+    "types": ["vite/client", "bun"],
+    "skipLibCheck": true,
+    "tsBuildInfoFile": "./node_modules/.cache/tsbuildinfo/test.tsbuildinfo"
+  },
+  "include": ["src/**/*.test.tsx", "src/**/*.test.ts", "test/dom.tsx"],
+  "exclude": []
+}
