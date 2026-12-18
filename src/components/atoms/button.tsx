@@ -29,9 +29,9 @@ export function Button(props: ButtonProps) {
           : props.variant === "ghost"
             ? "border-transparent text-foreground hover:bg-accent"
             : props.variant === "destructive"
-              ? "border-destructive bg-destructive text-white shadow-xs hover:bg-destructive/90"
+              ? "border-destructive bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90"
               : props.variant === "overlay"
-                ? "rounded-full border-transparent bg-black/50 text-white backdrop-blur-sm hover:bg-black/70"
+                ? "rounded-full border-transparent bg-scrim text-scrim-foreground backdrop-blur-sm hover:bg-scrim-strong"
                 : "border-border bg-background/95 text-foreground shadow-xs backdrop-blur-sm hover:bg-accent",
       )}
     />

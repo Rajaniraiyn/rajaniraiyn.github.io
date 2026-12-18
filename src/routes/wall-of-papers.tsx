@@ -75,12 +75,12 @@ export default function WallOfPapers() {
                 />
                 <span
                   aria-hidden="true"
-                  class="absolute inset-0 grid place-items-center text-sm font-medium text-white opacity-0 transition-opacity group-hover:opacity-100"
+                  class="absolute inset-0 grid place-items-center text-sm font-medium text-scrim-foreground opacity-0 transition-opacity group-hover:opacity-100"
                 >
                   View Full
                 </span>
                 {findWallpaper(saved())?.id === wallpaper.id && (
-                  <span class="absolute top-2 right-2 rounded-full bg-black/60 px-2 py-0.5 text-[0.625rem] text-white">
+                  <span class="absolute top-2 right-2 rounded-full bg-scrim px-2 py-0.5 text-[0.625rem] text-scrim-foreground">
                     Backdrop
                   </span>
                 )}

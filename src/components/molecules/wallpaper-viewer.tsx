@@ -31,7 +31,7 @@ export function WallpaperViewer(props: {
       onOpenChange={(open) => open || props.onClose()}
     >
       <DialogContent
-        class="fixed inset-0 z-50 m-0 grid size-full max-h-none place-items-center overflow-visible rounded-none border-0 bg-transparent p-4 shadow-none outline-none backdrop:bg-black/80 backdrop:backdrop-blur-md transition-[opacity,scale] duration-200 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 sm:p-16"
+        class="fixed inset-0 z-50 m-0 grid size-full max-h-none place-items-center overflow-visible rounded-none border-0 bg-transparent p-4 shadow-none outline-none backdrop:bg-scrim-strong backdrop:backdrop-blur-md transition-[opacity,scale] duration-200 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 sm:p-16"
         onKeyDown={(event: KeyboardEvent) => {
           if (event.key === "ArrowLeft") props.onStep(-1);
           if (event.key === "ArrowRight") props.onStep(1);
@@ -55,7 +55,7 @@ export function WallpaperViewer(props: {
                 }}
               />
               <div class="fixed inset-x-0 top-4 flex items-center justify-between px-4">
-                <span class="rounded-full bg-black/50 px-3 py-1 text-xs text-white tabular-nums backdrop-blur-sm">
+                <span class="rounded-full bg-scrim px-3 py-1 text-xs text-scrim-foreground tabular-nums backdrop-blur-sm">
                   {props.position}
                 </span>
                 <div class="flex gap-2">
@@ -72,14 +72,14 @@ export function WallpaperViewer(props: {
                       name="heart"
                       class={
                         props.saved
-                          ? "size-4 fill-red-500 text-red-500"
+                          ? "size-4 fill-destructive text-destructive"
                           : "size-4"
                       }
                     />
                   </Button>
                   <DialogClose
                     aria-label="Close"
-                    class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm hover:bg-black/70"
+                    class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-scrim text-scrim-foreground backdrop-blur-sm hover:bg-scrim-strong"
                   >
                     <Icon name="x" class="size-4" />
                   </DialogClose>

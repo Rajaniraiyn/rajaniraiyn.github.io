@@ -89,6 +89,12 @@
     oklch(0.55 0.09 250 / 0.22),
     oklch(0.72 0.08 250 / 0.2)
   );
+  /* A dark scrim over images (badges, overlay buttons, the viewer's backdrop), same in both
+     themes since it sits on a photo, not the page. */
+  --ui-scrim: oklch(0 0 0 / 0.55);
+  --ui-scrim-strong: oklch(0 0 0 / 0.8);
+  --ui-scrim-foreground: oklch(1 0 0);
+  --ui-destructive-foreground: oklch(1 0 0);
   /* Upstream map cells: five steps of green for community work and blue for the employer's,
      mixed into the card so the lightest step still reads against it in both themes. */
   --ui-heat: light-dark(oklch(0.58 0.15 158), oklch(0.76 0.16 158));
@@ -152,6 +158,10 @@
   --color-level-5: var(--ui-level-5);
   --color-level-6: var(--ui-level-6);
   --color-employer: var(--ui-employer);
+  --color-scrim: var(--ui-scrim);
+  --color-scrim-strong: var(--ui-scrim-strong);
+  --color-scrim-foreground: var(--ui-scrim-foreground);
+  --color-destructive-foreground: var(--ui-destructive-foreground);
 }
 
 @layer base {

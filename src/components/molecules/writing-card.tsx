@@ -48,7 +48,7 @@ export function WritingCard(props: { entry: Entry; eager?: boolean }) {
         </Show>
         <Show when={props.entry.kind === "video"}>
           <span class="absolute inset-0 grid place-items-center">
-            <span class="grid size-11 place-items-center rounded-full bg-black/60 text-white backdrop-blur-sm">
+            <span class="grid size-11 place-items-center rounded-full bg-scrim text-scrim-foreground backdrop-blur-sm">
               <Icon name="play" class="size-4 fill-current" />
             </span>
           </span>

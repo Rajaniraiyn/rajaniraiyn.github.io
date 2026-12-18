@@ -79,9 +79,22 @@ GitHub Pages is a static file server: no rewrites, no server-side redirects, no 
 6. Optionally orange-cloud the record with SSL Full (strict).
 7. Update links on rajaniraiyn.dev (project homepages in `src/data/projects.ts`) and the repo's "website" field.
 
+## Caching hashed assets (recommended Cloudflare rule)
+
+GitHub Pages serves everything with `Cache-Control: max-age=600`, including `/assets/*`, whose file names carry a
+content hash and never change. Because the apex is proxied, one free Cloudflare **Cache Rule** (Caching > Cache Rules)
+lets browsers and the edge keep them for a year:
+
+- When: `URI Path starts with "/assets/"` (and hostname equals `rajaniraiyn.dev`).
+- Then: Eligible for cache; Edge TTL: ignore origin, 1 year; Browser TTL: override origin, 1 year.
+
+Leave HTML, `sitemap.xml`, `robots.txt`, `llms.txt` and the feed on the origin's 10 minutes, so a deploy shows up
+quickly. Purging isn't needed after a deploy: new assets get new names.
+
 ## Deploying this site
 
-`.github/workflows/deploy.yml` runs only on `push` to `main` (and manual dispatch). It checks, tests, refreshes the
-contribution calendar and open-source snapshot with the workflow's `GITHUB_TOKEN` (falling back to the checked-in copy),
-builds, and uploads `dist/client` to the user site's Pages. Merging this branch into `main` of
-`rajaniraiyn.github.io` deploys it; nothing on other branches triggers it.
+`.github/workflows/deploy.yml` runs on `push` to `main`, on manual dispatch, and weekly half an hour after
+`sync.yml`. It checks, tests, builds from the checked-in data snapshots, and uploads `dist/client` to the user site's
+Pages. `sync.yml` refreshes those snapshots weekly (the calendar needs the `GH_PROFILE_TOKEN` secret) and commits
+changes; a push made with the Actions token can't trigger the deploy itself, hence the schedule. Merging this branch
+into `main` of `rajaniraiyn.github.io` deploys it; nothing on other branches triggers it.
