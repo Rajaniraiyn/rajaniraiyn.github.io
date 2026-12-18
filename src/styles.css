@@ -1,54 +1,113 @@
 @layer ui-sdk, theme, base, utilities;
 
 @import "./tailwind.css";
+@import "./fonts.css";
 @import "./motion.css";
 
+/* v3's zinc palette, one value per scheme. Only `--ui-*` tokens are theme variables. */
 :root {
-  --ui-background: light-dark(var(--color-white), var(--color-neutral-950));
+  --ui-background: light-dark(oklch(1 0 0), oklch(0.141 0.005 285.823));
   --ui-foreground: light-dark(
-    var(--color-neutral-950),
-    var(--color-neutral-50)
+    oklch(0.21 0.006 285.885),
+    oklch(0.967 0.001 286.375)
   );
-  --ui-muted: light-dark(var(--color-neutral-100), var(--color-neutral-900));
-  --ui-muted-foreground: light-dark(
-    var(--color-neutral-500),
-    var(--color-neutral-400)
+  --ui-card: light-dark(
+    oklch(1 0 0),
+    color-mix(
+      in srgb,
+      oklch(0.21 0.006 285.885) 80%,
+      oklch(0.141 0.005 285.823)
+    )
   );
-  --ui-primary: light-dark(var(--color-neutral-900), var(--color-neutral-50));
+  --ui-popover: light-dark(oklch(1 0 0), oklch(0.21 0.006 285.885));
+  --ui-primary: light-dark(
+    oklch(0.274 0.006 286.033),
+    oklch(0.967 0.001 286.375)
+  );
   --ui-primary-foreground: light-dark(
-    var(--color-neutral-50),
-    var(--color-neutral-900)
+    oklch(0.985 0 0),
+    oklch(0.21 0.006 285.885)
   );
-  --ui-border: light-dark(var(--color-neutral-200), var(--color-neutral-800));
-  --ui-ring: light-dark(var(--color-neutral-500), var(--color-neutral-400));
-  --ui-radius: var(--radius-lg);
+  --ui-secondary: light-dark(oklch(0 0 0 / 4%), oklch(1 0 0 / 8%));
+  --ui-muted: light-dark(oklch(0 0 0 / 4%), oklch(1 0 0 / 8%));
+  --ui-muted-foreground: light-dark(
+    oklch(0.442 0.017 285.786),
+    oklch(0.705 0.015 286.067)
+  );
+  --ui-accent: light-dark(oklch(0 0 0 / 4%), oklch(1 0 0 / 8%));
+  --ui-destructive: oklch(0.637 0.237 25.331);
+  --ui-border: light-dark(oklch(0 0 0 / 10%), oklch(1 0 0 / 12%));
+  --ui-input: light-dark(oklch(0 0 0 / 10%), oklch(1 0 0 / 12%));
+  --ui-ring: light-dark(oklch(0.705 0.015 286.067), oklch(0.552 0.016 285.938));
+  --ui-radius: 0.625rem;
+  /* The text highlight's three stops (light: pale gold, dark: burnt orange). */
+  --ui-highlight-1: light-dark(hsl(45 80% 85%), hsl(30 70% 45%));
+  --ui-highlight-2: light-dark(hsl(35 90% 90%), hsl(25 85% 35%));
+  --ui-highlight-3: light-dark(hsl(40 85% 95%), hsl(20 90% 25%));
+  /* Contribution levels 0 to 4, GitHub's own scale. */
+  --ui-level-0: light-dark(#ebedf0, #161b22);
+  --ui-level-1: light-dark(#9be9a8, #0e4429);
+  --ui-level-2: light-dark(#40c463, #006d32);
+  --ui-level-3: light-dark(#30a14e, #26a641);
+  --ui-level-4: light-dark(#216e39, #39d353);
 }
 
 @theme inline {
+  --font-sans: "Geist Mono", ui-monospace, monospace;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-pixel: "Departure Mono", ui-monospace, monospace;
+  --radius-sm: calc(var(--ui-radius) - 4px);
+  --radius-md: calc(var(--ui-radius) - 2px);
+  --radius-lg: var(--ui-radius);
+  --radius-xl: calc(var(--ui-radius) + 4px);
   --color-background: var(--ui-background);
   --color-foreground: var(--ui-foreground);
-  --color-muted: var(--ui-muted);
-  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-card: var(--ui-card);
+  --color-popover: var(--ui-popover);
   --color-primary: var(--ui-primary);
   --color-primary-foreground: var(--ui-primary-foreground);
+  --color-secondary: var(--ui-secondary);
+  --color-muted: var(--ui-muted);
+  --color-muted-foreground: var(--ui-muted-foreground);
+  --color-accent: var(--ui-accent);
+  --color-destructive: var(--ui-destructive);
   --color-border: var(--ui-border);
+  --color-input: var(--ui-input);
+  --color-ring: var(--ui-ring);
+  --color-level-0: var(--ui-level-0);
+  --color-level-1: var(--ui-level-1);
+  --color-level-2: var(--ui-level-2);
+  --color-level-3: var(--ui-level-3);
+  --color-level-4: var(--ui-level-4);
 }
 
 @layer base {
   :root {
     color-scheme: light dark;
-    /* Account for the sticky header height so focused controls aren't obscured (WCAG 2.4.11). */
+    overscroll-behavior-y: none;
+    /* The sticky name tab is about 4rem tall: keep focused controls clear of it (WCAG 2.4.11). */
     scroll-padding-top: 4.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     margin: 0;
     line-height: 1.5;
-    /* Mixed-in fonts (code, emoji, a loading web font's fallback) match the body font's x-height. */
+    /* Mixed-in fonts (emoji, a loading web font's fallback) match the body font's x-height. */
     font-size-adjust: from-font;
   }
 
+  :where(::selection) {
+    background: color-mix(in oklab, var(--ui-foreground) 50%, transparent);
+    color: var(--ui-background);
+  }
+
   :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
     text-wrap: balance;
   }
 
@@ -56,7 +115,16 @@
     text-wrap: pretty;
   }
 
-  /* One focus indicator for everything: buttons, nav and Markdown links. */
+  :where(p, ul, ol, figure, blockquote) {
+    margin: 0;
+  }
+
+  :where(ul, ol) {
+    padding: 0;
+    list-style: none;
+  }
+
+  /* One focus indicator for everything. */
   :where(:focus-visible) {
     outline: 2px solid var(--ui-ring);
     outline-offset: 2px;
@@ -64,17 +132,21 @@
 
   :where(a) {
     color: inherit;
+    text-decoration: none;
     text-underline-offset: 0.2em;
   }
 
-  /* Browsers shrink monospace to 13px. */
   :where(code, kbd, samp, pre) {
-    font-family: ui-monospace, monospace;
+    font-family: var(--font-mono);
     font-size: 1em;
   }
 
   :where(img, picture, video, svg) {
+    display: block;
     max-inline-size: 100%;
+  }
+
+  :where(img, video) {
     block-size: auto;
   }
 
@@ -88,37 +160,50 @@
     background: transparent;
     border: 0;
     padding: 0;
+    text-align: inherit;
   }
 
-  :where(article h1) {
-    margin: 0;
+  :where(dialog) {
+    color: inherit;
+  }
+
+  :where([data-prose] h1) {
     font-size: 1.875rem;
     line-height: 1.2;
     letter-spacing: -0.025em;
   }
 
-  :where(article h2) {
-    margin: 1.25rem 0 0;
+  :where([data-prose] h2) {
+    margin-top: 1.25rem;
     font-size: 1.25rem;
     line-height: 1.3;
-    letter-spacing: -0.015em;
   }
 
-  :where(article p, article ol, article ul) {
-    margin: 0;
+  :where([data-prose] ul) {
+    list-style: disc;
   }
 
-  :where(article ol, article ul) {
+  :where([data-prose] ol) {
+    list-style: decimal;
+  }
+
+  :where([data-prose] ol, [data-prose] ul) {
     padding-inline-start: 1.25rem;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
   }
 
-  :where(article code) {
+  :where([data-prose] code) {
     background: var(--ui-muted);
     border-radius: var(--radius-sm);
     padding: 0.1em 0.35em;
     font-size: 0.875em;
+  }
+}
+
+@utility corner-squircle {
+  @supports (corner-shape: squircle) {
+    corner-shape: squircle;
   }
 }
