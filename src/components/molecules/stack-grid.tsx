@@ -1,4 +1,3 @@
-import { Meter, MeterIndicator, MeterTrack } from "@ui-sdk/solid/meter";
 import {
   createTooltipController,
   Tooltip,
@@ -12,8 +11,10 @@ import { TooltipCard } from "../atoms/tooltip-content";
 import { cell, grid } from "./stack-icons";
 
 /**
- * The tools I use, as a grid of logos sharing one tooltip: name, what I use it for, and how well I
- * know it. In the game, standing on a logo opens its tooltip.
+ * The tools I use, as a grid of logos sharing one ui-sdk tooltip (one controller, so moving between
+ * logos swaps it instantly): the name and one short line. Every logo is a focusable trigger. The
+ * tooltip ignores the pointer, so it never covers the logos around it. In the game, standing on a
+ * logo opens its tooltip.
  */
 export function StackGrid(props: { items: readonly Stack[] }) {
   const tooltip = createTooltipController<Stack>();
@@ -65,24 +66,12 @@ export function StackGrid(props: { items: readonly Stack[] }) {
         )}
       </For>
       <Tooltip controller={tooltip} delay={0} closeDelay={0} type="description">
-        <TooltipCard<Stack> side="top">
+        <TooltipCard<Stack> side="top" class="pointer-events-none">
           {(state) => (
-            <div class="space-y-2 py-1">
-              <div class="space-y-1">
-                <p class="text-sm font-semibold">{state.payload?.name}</p>
-                <p class="leading-relaxed text-muted-foreground">
-                  {state.payload?.description}
-                </p>
-              </div>
-              <Meter
-                value={Math.round((state.payload?.proficiency ?? 0) * 100)}
-                aria-label="Proficiency"
-              >
-                <MeterTrack class="h-1.5 overflow-hidden rounded-full bg-muted">
-                  <MeterIndicator class="h-full w-(--meter-value) rounded-full bg-linear-to-r from-muted-foreground to-foreground" />
-                </MeterTrack>
-              </Meter>
-            </div>
+            <>
+              <p class="font-semibold">{state.payload?.name}</p>
+              <p class="text-muted-foreground">{state.payload?.description}</p>
+            </>
           )}
         </TooltipCard>
       </Tooltip>
