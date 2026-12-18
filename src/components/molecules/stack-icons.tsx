@@ -1,12 +1,11 @@
 import { For } from "solid-js";
 import type { Stack } from "@/data/stack";
-import { platform } from "@/game/host";
+import { platform } from "@/game/platform";
 import { BrandIcon } from "../atoms/brand-icon";
 
-export const grid =
-  "grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-3 px-2";
+export const grid = "grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-2";
 export const cell =
-  "grid aspect-square place-items-center rounded-xl p-1.5 transition-[background-color,scale] hover:scale-110 hover:bg-accent";
+  "block aspect-square h-auto cursor-help rounded-xl border-0 bg-transparent p-0 transition-transform duration-150 hover:scale-105 focus-visible:scale-105";
 
 /** The grid without tooltips, for the prerendered page: the logos and their names, no popup code. */
 export function StackIcons(props: { items: readonly Stack[] }) {
@@ -14,11 +13,11 @@ export function StackIcons(props: { items: readonly Stack[] }) {
     <ul class={grid}>
       <For each={props.items}>
         {(item) => (
-          <li ref={platform({ surface: "wood" })} class={cell}>
+          <li {...platform("wood")} data-stack={item.name} class={cell}>
             <BrandIcon
               name={item.icon}
-              size={36}
-              class="size-9"
+              size={48}
+              class="size-full"
               alt={item.name}
             />
           </li>
