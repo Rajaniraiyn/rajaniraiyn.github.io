@@ -54,11 +54,15 @@ function swap(update: () => void) {
   const animate =
     "startViewTransition" in document &&
     matchMedia("(prefers-reduced-motion: no-preference)").matches;
-  void (
-    animate
-      ? document.startViewTransition(navigate).updateCallbackDone
-      : navigate()
-  ).then(refocus);
+  if (!animate) {
+    void navigate().then(refocus);
+    return;
+  }
+  const transition = document.startViewTransition(navigate);
+  // A newer navigation skips this one's animation: expected, not an error.
+  transition.ready?.catch(() => {});
+  transition.finished?.catch(() => {});
+  void transition.updateCallbackDone.then(refocus);
 }
 
 // A link inside the old page is gone with it; move focus to the new page's heading.

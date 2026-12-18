@@ -98,8 +98,9 @@ function criticalStyles(): PrerenderIntegration {
       const beasties = new Beasties({
         path: outDir,
         publicPath: homepage.pathname,
-        // The full sheet goes at the end of <body>: no preload competing with what the page needs now.
-        preload: "body",
+        // The full sheet loads from <head> without blocking (media="print", switched to "all" on load).
+        // Not at the end of <body>, where Beasties' default puts it: hydrating the body removes it.
+        preload: "media",
         logLevel: "warn",
       });
       await Promise.all(

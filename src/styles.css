@@ -1,5 +1,17 @@
-@layer ui-sdk, theme, base, utilities;
+@layer reset, ui-sdk, theme, base, utilities;
 
+/* Preflight's border reset, below ui-sdk so its component borders still apply: without it,
+   border-dashed or divide-* would draw every side at the UA's "medium" width. */
+@layer reset {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    border: 0 solid;
+  }
+}
+
+@import "@ui-sdk/core/web.css";
 @import "./tailwind.css";
 @import "./fonts.css";
 @import "./motion.css";
@@ -19,7 +31,6 @@
       oklch(0.141 0.005 285.823)
     )
   );
-  --ui-popover: light-dark(oklch(1 0 0), oklch(0.21 0.006 285.885));
   --ui-primary: light-dark(
     oklch(0.274 0.006 286.033),
     oklch(0.967 0.001 286.375)
@@ -40,16 +51,22 @@
   --ui-input: light-dark(oklch(0 0 0 / 10%), oklch(1 0 0 / 12%));
   --ui-ring: light-dark(oklch(0.705 0.015 286.067), oklch(0.552 0.016 285.938));
   --ui-radius: 0.625rem;
+  /* ui-sdk's default component styles (dialogs, tooltips, accordions) read these. */
+  --ui-font-sans: "Geist Mono", ui-monospace, monospace;
+  --ui-font-mono: "Geist Mono", ui-monospace, monospace;
+  --ui-font-size: 0.875rem;
+  --ui-popover: light-dark(oklch(1 0 0), oklch(0.21 0.006 285.885));
+  --ui-overlay: light-dark(oklch(0 0 0 / 0.32), oklch(0 0 0 / 0.6));
   /* The text highlight's three stops (light: pale gold, dark: burnt orange). */
   --ui-highlight-1: light-dark(hsl(45 80% 85%), hsl(30 70% 45%));
   --ui-highlight-2: light-dark(hsl(35 90% 90%), hsl(25 85% 35%));
   --ui-highlight-3: light-dark(hsl(40 85% 95%), hsl(20 90% 25%));
-  /* Contribution levels 0 to 4, GitHub's own scale. */
-  --ui-level-0: light-dark(#ebedf0, #161b22);
-  --ui-level-1: light-dark(#9be9a8, #0e4429);
-  --ui-level-2: light-dark(#40c463, #006d32);
-  --ui-level-3: light-dark(#30a14e, #26a641);
-  --ui-level-4: light-dark(#216e39, #39d353);
+  /* Contribution levels 0 to 4: the text color at rising strength, so the calendar follows the theme. */
+  --ui-level-0: var(--ui-muted);
+  --ui-level-1: color-mix(in oklab, var(--ui-foreground) 22%, transparent);
+  --ui-level-2: color-mix(in oklab, var(--ui-foreground) 42%, transparent);
+  --ui-level-3: color-mix(in oklab, var(--ui-foreground) 66%, transparent);
+  --ui-level-4: var(--ui-foreground);
 }
 
 @theme inline {
@@ -134,6 +151,12 @@
     color: inherit;
     text-decoration: none;
     text-underline-offset: 0.2em;
+  }
+
+  /* The UA paints <mark> yellow: the about highlights draw their own gradient. */
+  :where(mark) {
+    background-color: transparent;
+    color: inherit;
   }
 
   :where(code, kbd, samp, pre) {
