@@ -71,10 +71,28 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/writing/(post)/cefswift";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/cefswift.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/cefswift.mdx")>>>;
+    },
+    {
       path: "/writing/(post)/harness-over-prompts";
       page: true;
       $component: FileRouteLazyRef;
       $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/harness-over-prompts.mdx")>>>;
+    },
+    {
+      path: "/writing/(post)/jzon-rs";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/jzon-rs.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/jzon-rs.mdx")>>>;
+    },
+    {
+      path: "/writing/(post)/react-to-solid-2";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/react-to-solid-2.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/react-to-solid-2.mdx")>>>;
     },
     {
       path: "/writing/";
@@ -142,6 +160,30 @@ declare module "virtual:file-routes" {
       $component: FileRouteLazyRef<Pick<typeof import("./routes/writing/(post)"), Extract<"default", keyof typeof import("./routes/writing/(post)")>>>;
       $$route?: undefined;
       children: readonly [
+        {
+          path: "/jzon-rs";
+          id: "/jzon-rs";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/jzon-rs.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/jzon-rs.mdx")>>>;
+          children?: undefined;
+        },
+        {
+          path: "/cefswift";
+          id: "/cefswift";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/cefswift.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/cefswift.mdx")>>>;
+          children?: undefined;
+        },
+        {
+          path: "/react-to-solid-2";
+          id: "/react-to-solid-2";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/react-to-solid-2.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/react-to-solid-2.mdx")>>>;
+          children?: undefined;
+        },
         {
           path: "/harness-over-prompts";
           id: "/harness-over-prompts";

@@ -29,10 +29,6 @@ const target = getCompatibleVersions()
       (browser === "safari_ios" ? "ios" : browser) + version,
   );
 
-// Pages rendered with `<time datetime="YYYY-MM-DD">` (blog posts) feed `lastmod` into the sitemap.
-const postDate = (html: string) =>
-  /<time\b[^>]*\bdatetime="(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
-
 export default defineConfig(({ command }) => ({
   base: homepage.pathname,
   build: { target },
@@ -85,11 +81,9 @@ export default defineConfig(({ command }) => ({
         criticalStyles(),
         sitemap({
           hostname: homepage.origin,
+          // No lastmod: only posts have a real date, and a sitemap that gives it for some pages
+          // and not others reads as unreliable. The Atom feed carries the posts' dates.
           trailingSlash: true,
-          entry(page) {
-            const lastmod = postDate(page.html);
-            return lastmod ? { lastmod } : undefined;
-          },
         }),
         markdown(),
         writingFeed(),

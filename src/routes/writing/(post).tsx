@@ -33,7 +33,7 @@ export default function PostLayout(props: RouteSectionProps) {
       <Show when={blogPosting()}>
         {(json) => <script type="application/ld+json" innerHTML={json()} />}
       </Show>
-      <PillLink href={paths.writing} icon="arrow-left">
+      <PillLink href={paths.writing()} icon="arrow-left">
         Writing
       </PillLink>
       <Show when={info()}>

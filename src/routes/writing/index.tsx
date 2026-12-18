@@ -29,7 +29,10 @@ function entries(): Entry[] {
     return [
       {
         kind: "post" as const,
-        href: `${paths.writing}${post.path}`.replace(/\/?$/, "/"),
+        href: `${paths.writing()}${post.path.replace(/^\//, "")}`.replace(
+          /\/?$/,
+          "/",
+        ),
         title: info.title,
         date: info.date,
         ...(info.description ? { description: info.description } : {}),

@@ -74,10 +74,22 @@ export default function Home() {
       <script
         type="application/ld+json"
         innerHTML={jsonLd({
-          "@type": "ProfilePage",
-          url: site.url.href,
-          name: site.title,
-          mainEntity: person,
+          "@graph": [
+            {
+              "@type": "WebSite",
+              "@id": `${site.url.href}#website`,
+              url: site.url.href,
+              name: "rajaniraiyn.dev",
+              author: { "@id": person["@id"] },
+            },
+            {
+              "@type": "ProfilePage",
+              url: site.url.href,
+              name: site.title,
+              isPartOf: { "@id": `${site.url.href}#website` },
+              mainEntity: person,
+            },
+          ],
         })}
       />
       <About />
