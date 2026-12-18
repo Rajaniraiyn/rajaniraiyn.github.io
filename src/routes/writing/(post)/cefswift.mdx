@@ -1,0 +1,28 @@
+---
+title: Building a Chrome-class browser in Swift with CefSwift
+description: Swift and SwiftUI bindings for the prebuilt Chromium Embedded Framework, and how they compare with Chrome itself.
+date: 2026-12-19
+draft: true
+---
+
+CefSwift lets you build a browser in Swift and SwiftUI on top of the official prebuilt Chromium Embedded Framework. You get real Chrome tabs, extensions and profiles, and you never have to build Chromium yourself.
+
+## Chromium's model, as Swift types
+
+I didn't want a web view with a URL bar bolted on. CefSwift exposes the parts of Chrome that make it feel like Chrome: its tab model, Web Store extensions, chrome:// pages, bookmarks, passkeys and omnibox suggestions. They all show up as native Swift types, so the window around them can be plain SwiftUI.
+
+Video goes through macOS VideoToolbox for H.264, HEVC and AAC, inside a sandboxed helper process. You can render into a normal window, offscreen into Metal through IOSurface, or headless.
+
+## How it compares with Chrome
+
+I ran the same 16-tab workload in CefSwift and in Chrome 158 on an M2.
+
+|                                       | CefSwift | Chrome 158 |
+| ------------------------------------- | -------- | ---------- |
+| Memory                                | 842 MiB  | 1,096 MiB  |
+| Memory with background tabs discarded | 282 MiB  | 921 MiB    |
+| Idle CPU                              | 0.53%    | 1.29%      |
+
+## Keeping up with Chromium
+
+CEF releases often, so CI bumps the CEF version twice a week. Bundling and code signing an app is one SwiftPM command. The repo also ships skills for coding agents.

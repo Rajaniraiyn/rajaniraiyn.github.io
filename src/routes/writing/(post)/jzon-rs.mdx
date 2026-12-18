@@ -1,0 +1,26 @@
+---
+title: How jzon-rs parses JSON fast
+description: Per-struct state machines, 8-byte key compares and hand-written SIMD kernels in a Rust JSON library.
+date: 2026-12-19
+draft: true
+---
+
+jzon-rs is a JSON parser and serializer for Rust. On real-world benchmarks it runs about 3.9 times faster than serde_json and 2.4 times faster than sonic-rs, and it serializes at up to 57.70 GiB/s. Here is where that speed comes from.
+
+## No generic value in the middle
+
+Most JSON libraries parse into a generic tree first and then copy that into your types. jzon-rs skips the tree. A proc-macro generates a small state machine for each struct at compile time, so the parser already knows which fields to expect and in what order.
+
+Two tricks do a lot of the work. Keys up to 8 bytes are compared as a single u64, so most field names match in one instruction. And the parser predicts the next field from the previous one, so it rarely has to search.
+
+## Borrow, don't copy
+
+Strings without escapes are returned as slices of the input buffer, so nothing gets allocated for them. Numbers go through fast_float2 when parsing, and ryu and Schubfach-yy when writing.
+
+## SIMD where it pays
+
+The hot loops are written by hand for ARM64 NEON and x86_64 AVX2. I benchmark on Apple Silicon, Linux Graviton and Windows with AVX2.
+
+## Trying it
+
+It's four crates on crates.io. If you already use serde_json, jzon-rs-compat can replace it across your whole dependency tree with one `[patch.crates-io]` line, so you can measure it on your own data before changing any code.

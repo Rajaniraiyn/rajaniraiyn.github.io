@@ -1,0 +1,36 @@
+---
+title: Moving this site from React to Solid 2
+description: What changed when I rebuilt my portfolio on Solid 2 with prerendered pages, and what the bundle looks like now.
+date: 2026-12-19
+draft: true
+---
+
+This site used to be a React app with hash routes. Every page came down as an empty shell, then the JavaScript built it. That was fine when the site was one page. It stopped being fine once it had work pages, an open source index and a small game hidden in the footer.
+
+I rebuilt it on Solid 2. Every route is now rendered to its own HTML file at build time, and the browser hydrates it after the first paint. You see the real content before any JavaScript runs.
+
+## The numbers
+
+These are gzip sizes from the production builds.
+
+|                                       | React        | Solid 2 |
+| ------------------------------------- | ------------ | ------- |
+| JavaScript on first load, home        | about 212 KB | 98.8 KB |
+| JavaScript on first load, a work page | about 212 KB | 61.0 KB |
+| CSS                                   | 14 KB        | 18.3 KB |
+
+The React build shipped one entry and one routes chunk to every page, so every page paid for everything. Now each route only loads what it renders.
+
+CSS went up. Part of that is the component library's default styles, and part is that I stopped fighting them. The critical rules for each page are inlined into its HTML, so the bigger file doesn't block the first paint.
+
+## What made the difference
+
+Most of the win didn't come from Solid being smaller than React. It came from not shipping code for things that never change.
+
+The contribution calendar is about 370 cells. In React all of that was components. Now it's plain HTML inside a block Solid doesn't hydrate, and the only JavaScript is a small tooltip that loads when you scroll near it.
+
+The upstream map, the stack tooltips and the game work the same way. Each one is prerendered or left out of the first load, and its code arrives when you get close to it.
+
+## What I'd watch for
+
+Solid 2 is new, and some of its APIs work differently from 1.x. A few things that look like they should be removed at build time aren't. A server-only component inside JSX still ships to the client unless you pick it at module level. I checked the bundle after every change for a while, and I'd do that again.
