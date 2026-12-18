@@ -26,6 +26,7 @@ import {
   profiles,
 } from "./src/meta.ts";
 import { ogImage } from "./scripts/og-image.ts";
+import { ico, png } from "./scripts/icons.ts";
 
 const homepage = new URL(pkg.homepage);
 // Baseline widely available as of today: Vite's default is a fixed 2023 snapshot. Advances when the package updates.
@@ -95,6 +96,15 @@ export default defineConfig(({ command }) => ({
         markdown(),
         openGraphImages(),
         writingFeed(),
+        {
+          name: "icons",
+          teardown: ({ emitFile }) => {
+            emitFile({ filename: "favicon.ico", contents: ico([16, 32, 48]) });
+            emitFile({ filename: "apple-touch-icon.png", contents: png(180) });
+            emitFile({ filename: "icon-192.png", contents: png(192) });
+            emitFile({ filename: "icon-512.png", contents: png(512) });
+          },
+        },
         {
           name: "robots",
           teardown: ({ emitFile }) =>

@@ -45,7 +45,9 @@ export default function Document(props: ParentProps) {
                   give each id its image. */}
               <script innerHTML={migrationScript} />
               <style id="wallpapers" innerHTML={wallpaperCss} />
+              <link rel="icon" href="/favicon.ico" sizes="48x48" />
               <link rel="icon" type="image/svg+xml" href={favicon} />
+              <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
               <link
                 rel="alternate"
                 type="application/atom+xml"
