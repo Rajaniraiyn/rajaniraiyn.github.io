@@ -64,7 +64,12 @@ async function fetchGitHub() {
     }
   }`;
 
-  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
+  // GH_PROFILE_TOKEN: a personal token (read:user), so the calendar counts private contributions
+  // as the profile page does. The Actions token only sees public ones.
+  const token =
+    process.env.GH_PROFILE_TOKEN ??
+    process.env.GITHUB_TOKEN ??
+    process.env.GH_TOKEN;
   let payload: GhGraphQLResponse;
 
   if (token) {

@@ -83,14 +83,21 @@ export default function App() {
         const isHome = () => pagePath(location.pathname) === paths();
         onSettled(() => {
           // Mood swings in the tab title: nothing to do with the first paint, so loaded when idle.
+          // Safari has no requestIdleCallback: a short timeout stands in.
           let stop: (() => void) | undefined;
-          const idle = requestIdleCallback(() =>
+          let cancelled = false;
+          const load = () =>
             import("./lib/tab-moods").then((moods) => {
-              stop = moods.startTabMoods();
-            }),
-          );
+              if (!cancelled) stop = moods.startTabMoods();
+            });
+          const idle =
+            "requestIdleCallback" in window
+              ? requestIdleCallback(load)
+              : setTimeout(load, 1500);
           return () => {
-            cancelIdleCallback(idle);
+            cancelled = true;
+            if ("cancelIdleCallback" in window) cancelIdleCallback(idle);
+            else clearTimeout(idle);
             stop?.();
           };
         });

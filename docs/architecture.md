@@ -6,7 +6,9 @@ How the site is put together, and why. Commands and conventions are in `AGENTS.m
 
 At build time:
 
-- `bun scripts/sync.ts`, `bun run sync:open-source` and `bun run sync:writing` fetch public data (contribution counts, public repos, merged upstream PRs, DEV.to and other external entries with their covers) into `src/data/*.json` and `src/assets/writing/`. CI runs them weekly (`.github/workflows/sync.yml`) and before each deploy; the committed snapshots are the fallback when the API is unavailable.
+- `bun scripts/sync.ts`, `bun run sync:open-source` and `bun run sync:writing` fetch public data (contribution counts, public repos, merged upstream PRs, DEV.to and other external entries with their covers) into `src/data/*.json` and `src/assets/writing/`. CI runs them weekly (`.github/workflows/sync.yml`) and commits any change; deploys build only from the committed snapshots, so a deploy never depends on an API.
+- The calendar needs a repository secret `GH_PROFILE_TOKEN`: a personal access token (classic with `read:user`, or fine-grained with no extra permissions) for the profile's owner, so private contributions count as they do on the GitHub profile. The sync fails if it's missing. Locally, the scripts fall back to the `gh` CLI's login.
+- Pushes made with the Actions token don't start other workflows, so `deploy.yml` also runs on a schedule half an hour after the weekly sync.
 - Vite builds a client bundle and a server bundle. `prerender-crawler` renders every route with the server bundle into `dist/client/<path>/index.html`, then writes `sitemap.xml`, `robots.txt`, the Markdown twins and `llms.txt`.
 - Beasties inlines each page's critical CSS; the full stylesheet is linked at the end of `<body>`.
 - Derived numbers are computed where they're used, from the snapshots: contribution levels (`src/lib/levels.ts`), per-repo upstream totals and the spiral's weights (`src/lib/spiral.ts`).

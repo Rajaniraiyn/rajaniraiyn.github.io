@@ -3,6 +3,10 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Pushes made with the Actions token (the weekly data sync) don't start other workflows,
+  # so deploy on a schedule half an hour after the sync as well.
+  schedule:
+    - cron: "30 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -24,15 +28,7 @@ jobs:
       - run: bun fmt --check
       - run: bun check
       - run: bun run test
-      # Fresh contribution calendar and open-source index, baked into the prerendered HTML.
-      # A failed fetch keeps the checked-in snapshot rather than failing the deploy.
-      - run: bun scripts/sync.ts || echo "::warning::sync failed, using the checked-in snapshot"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: bun run sync:open-source || echo "::warning::open-source sync failed, using the checked-in snapshot"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: bun run sync:writing || echo "::warning::writing sync failed, using the checked-in snapshot"
+      # Data comes from the checked-in snapshots, refreshed weekly by sync.yml.
       - run: bun run build
       - uses: actions/upload-pages-artifact@v3
         with:

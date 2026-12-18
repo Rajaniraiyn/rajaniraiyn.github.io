@@ -19,9 +19,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
-      - run: bun scripts/sync.ts
+      - run: bun install --frozen-lockfile
+      # Needs the GH_PROFILE_TOKEN secret (see docs/architecture.md); fails rather than
+      # quietly publishing a calendar without private contributions.
+      - run: |
+          if [ -z "$GH_PROFILE_TOKEN" ]; then
+            echo "::error::GH_PROFILE_TOKEN secret is not set"
+            exit 1
+          fi
+          bun scripts/sync.ts
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_PROFILE_TOKEN: ${{ secrets.GH_PROFILE_TOKEN }}
       - run: bun run sync:open-source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
