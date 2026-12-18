@@ -14,7 +14,8 @@
     "build": "vite build",
     "preview": "bun scripts/preview.ts",
     "check": "tsrs -b --fast --runExternalCode",
-    "test": "bun test --conditions browser"
+    "test": "bun test --conditions browser",
+    "sync:open-source": "bun scripts/open-source.ts"
   },
   "dependencies": {
     "@solidjs/meta": "^2.0.0",

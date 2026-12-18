@@ -1,0 +1,393 @@
+{
+  "syncedAt": "2026-12-18",
+  "repos": [
+    {
+      "name": "jzon-rs",
+      "description": "Zero-copy JSON serialization with compile-time generated typed parsers",
+      "stars": 122,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2026-06-20",
+      "url": "https://github.com/Rajaniraiyn/jzon-rs",
+      "homepage": null
+    },
+    {
+      "name": "windows11",
+      "description": "Want to experience Windows 11 now within your browser?",
+      "stars": 109,
+      "language": "HTML",
+      "archived": false,
+      "updated": "2023-05-07",
+      "url": "https://github.com/Rajaniraiyn/windows11",
+      "homepage": "https://dub.sh/raja-proj-win11"
+    },
+    {
+      "name": "awesome-electron-browsers",
+      "description": "An awesome list of Web browsers based on Electron.js framework",
+      "stars": 98,
+      "language": null,
+      "archived": false,
+      "updated": "2026-11-26",
+      "url": "https://github.com/Rajaniraiyn/awesome-electron-browsers",
+      "homepage": null
+    },
+    {
+      "name": "react-alien-signals",
+      "description": "Alien React Signals is a TypeScript library that provides state management APIs built on top of Alien Signals.",
+      "stars": 71,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-08-17",
+      "url": "https://github.com/Rajaniraiyn/react-alien-signals",
+      "homepage": "https://rajaniraiyn.github.io/react-alien-signals/"
+    },
+    {
+      "name": "svelte-sound",
+      "description": "sound interactions made easy",
+      "stars": 64,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-12-05",
+      "url": "https://github.com/Rajaniraiyn/svelte-sound",
+      "homepage": "http://rajaniraiyn.dev/svelte-sound/"
+    },
+    {
+      "name": "CefSwift",
+      "description": "Build Chromium browsers and apps for macOS in Swift and SwiftUI, on official prebuilt CEF: Chrome tabs, extensions and profiles, without building Chromium.",
+      "stars": 24,
+      "language": "Swift",
+      "archived": false,
+      "updated": "2026-12-11",
+      "url": "https://github.com/Rajaniraiyn/CefSwift",
+      "homepage": "https://rajaniraiyn.dev/CefSwift/"
+    },
+    {
+      "name": "raj-browser",
+      "description": "A UI and privacy focussed browser for the web from the web.",
+      "stars": 17,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-09-10",
+      "url": "https://github.com/Rajaniraiyn/raj-browser",
+      "homepage": null
+    },
+    {
+      "name": "rtube",
+      "description": "A modern and lightweight youtube videos player and downloader",
+      "stars": 15,
+      "language": "Svelte",
+      "archived": false,
+      "updated": "2025-11-20",
+      "url": "https://github.com/Rajaniraiyn/rtube",
+      "homepage": null
+    },
+    {
+      "name": "rajeo",
+      "description": "A modern, theme aware video player for html videos.",
+      "stars": 13,
+      "language": "JavaScript",
+      "archived": false,
+      "updated": "2025-04-04",
+      "url": "https://github.com/Rajaniraiyn/rajeo",
+      "homepage": null
+    },
+    {
+      "name": "upm",
+      "description": "Reimagining package management in a simplified manner",
+      "stars": 7,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2026-12-14",
+      "url": "https://github.com/Rajaniraiyn/upm",
+      "homepage": null
+    },
+    {
+      "name": "semantic_cache",
+      "description": "Semantic caching for Python Functions",
+      "stars": 7,
+      "language": "Python",
+      "archived": false,
+      "updated": "2024-04-02",
+      "url": "https://github.com/Rajaniraiyn/semantic_cache",
+      "homepage": null
+    },
+    {
+      "name": "raj.js",
+      "description": "A modern, fast, performant and lightweight jQuery alternative.",
+      "stars": 5,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-12-11",
+      "url": "https://github.com/Rajaniraiyn/raj.js",
+      "homepage": null
+    },
+    {
+      "name": "ai-sdk-solid",
+      "description": "AI SDK provider for solidjs",
+      "stars": 5,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2025-10-02",
+      "url": "https://github.com/Rajaniraiyn/ai-sdk-solid",
+      "homepage": null
+    },
+    {
+      "name": "Search-It",
+      "description": "Search It is Simple privacy focused Search Engine for everyone's need. This completely removes the URL trackers from search results page.",
+      "stars": 3,
+      "language": "HTML",
+      "archived": false,
+      "updated": "2026-05-17",
+      "url": "https://github.com/Rajaniraiyn/Search-It",
+      "homepage": "https://dub.sh/raja-proj-search"
+    },
+    {
+      "name": "ccu",
+      "description": "Anthropic's Computer Use tools within VSCode",
+      "stars": 3,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2025-11-07",
+      "url": "https://github.com/Rajaniraiyn/ccu",
+      "homepage": null
+    },
+    {
+      "name": "tsllvm",
+      "description": "Experimental TypeScript and JavaScript AOT compiler built with OXC and LLVM",
+      "stars": 2,
+      "language": "C",
+      "archived": false,
+      "updated": "2026-12-04",
+      "url": "https://github.com/Rajaniraiyn/tsllvm",
+      "homepage": null
+    },
+    {
+      "name": "rstack",
+      "description": "Rajaniraiyn's portable skills and workflows for coding agents.",
+      "stars": 2,
+      "language": "Python",
+      "archived": false,
+      "updated": "2026-10-10",
+      "url": "https://github.com/Rajaniraiyn/rstack",
+      "homepage": null
+    },
+    {
+      "name": "react-css-checkbox",
+      "description": "A simple beautiful react CSS animated check box.",
+      "stars": 2,
+      "language": "CSS",
+      "archived": true,
+      "updated": "2026-03-26",
+      "url": "https://github.com/Rajaniraiyn/react-css-checkbox",
+      "homepage": null
+    },
+    {
+      "name": "vite-plugin-react-scan",
+      "description": "Vite plugin for https://github.com/aidenybai/react-scan",
+      "stars": 2,
+      "language": "CSS",
+      "archived": false,
+      "updated": "2025-01-11",
+      "url": "https://github.com/Rajaniraiyn/vite-plugin-react-scan",
+      "homepage": null
+    },
+    {
+      "name": "multiplication-persistance",
+      "description": "Calculating Multiplicative Persistence",
+      "stars": 2,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2023-06-12",
+      "url": "https://github.com/Rajaniraiyn/multiplication-persistance",
+      "homepage": "https://rajaniraiyn.github.io/multiplication-persistance/"
+    },
+    {
+      "name": "random",
+      "description": "Fast, lightweight and true(not pseudo) random number generator library.",
+      "stars": 2,
+      "language": "JavaScript",
+      "archived": false,
+      "updated": "2021-09-16",
+      "url": "https://github.com/Rajaniraiyn/random",
+      "homepage": null
+    },
+    {
+      "name": "gdp-rs",
+      "description": "Ghosts of Departed Proofs for Rust: no_std scoped brands, private evidence, capabilities, Cargo checks, and an agent skill",
+      "stars": 1,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2026-12-14",
+      "url": "https://github.com/Rajaniraiyn/gdp-rs",
+      "homepage": null
+    },
+    {
+      "name": "unffi",
+      "description": "Universal FFI layer for using native libraries",
+      "stars": 1,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-11-29",
+      "url": "https://github.com/Rajaniraiyn/unffi",
+      "homepage": "http://rajaniraiyn.dev/unffi/"
+    },
+    {
+      "name": "actuate",
+      "description": "Give agents native control of apps, windows, and desktops. Composable Rust UI automation with CLI and persistent sessions. SDKs, MCP, and agent plugins planned.",
+      "stars": 1,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2026-09-16",
+      "url": "https://github.com/Rajaniraiyn/actuate",
+      "homepage": "https://rajaniraiyn.dev/actuate/"
+    },
+    {
+      "name": "unified-share",
+      "description": "Adapter-driven nearby sharing core for Linux desktops",
+      "stars": 1,
+      "language": "Rust",
+      "archived": true,
+      "updated": "2026-08-20",
+      "url": "https://github.com/Rajaniraiyn/unified-share",
+      "homepage": null
+    },
+    {
+      "name": "omarchy-unified-share",
+      "description": "Native Omarchy shell integration for Unified Share",
+      "stars": 1,
+      "language": "Shell",
+      "archived": true,
+      "updated": "2026-08-20",
+      "url": "https://github.com/Rajaniraiyn/omarchy-unified-share",
+      "homepage": null
+    },
+    {
+      "name": "omarchy-startup-manager",
+      "description": "Safe, zero-idle-overhead startup manager for Omarchy 4",
+      "stars": 1,
+      "language": "QML",
+      "archived": true,
+      "updated": "2026-08-20",
+      "url": "https://github.com/Rajaniraiyn/omarchy-startup-manager",
+      "homepage": null
+    },
+    {
+      "name": "ai-lite",
+      "description": "lightweight vercel ai sdk, without legacy support and vendor lockin defaults",
+      "stars": 1,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-01-28",
+      "url": "https://github.com/Rajaniraiyn/ai-lite",
+      "homepage": null
+    },
+    {
+      "name": "beacon",
+      "description": "A Node.js library that mimics the navigator.sendBeacon() API, enabling non-blocking, asynchronous data transmission that continues even after the main process exits.",
+      "stars": 1,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2024-11-11",
+      "url": "https://github.com/Rajaniraiyn/beacon",
+      "homepage": null
+    },
+    {
+      "name": "koi",
+      "description": "\"the harness\"",
+      "stars": 0,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-12-18",
+      "url": "https://github.com/Rajaniraiyn/koi",
+      "homepage": null
+    },
+    {
+      "name": "caffeinate",
+      "description": "Keep a computer or phone awake: a command line tool and a Rust library for Windows, macOS, Linux, Android and iOS.",
+      "stars": 0,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2026-12-15",
+      "url": "https://github.com/Rajaniraiyn/caffeinate",
+      "homepage": null
+    },
+    {
+      "name": "opentui-browser",
+      "description": "Browser globals and DOM event bindings for Bun applications rendered with OpenTUI",
+      "stars": 0,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-08-30",
+      "url": "https://github.com/Rajaniraiyn/opentui-browser",
+      "homepage": null
+    },
+    {
+      "name": "cr",
+      "description": "Minimal Chromium C API library: flat C ABI over the headless content layer, de-Googled, built on GitHub Actions",
+      "stars": 0,
+      "language": "Shell",
+      "archived": true,
+      "updated": "2026-06-03",
+      "url": "https://github.com/Rajaniraiyn/cr",
+      "homepage": null
+    }
+  ],
+  "upstream": [
+    {
+      "repo": "longbridge/nsh",
+      "merged": 46,
+      "latest": "2026-12-18",
+      "url": "https://github.com/longbridge/nsh/pulls?q=is%3Apr%20author%3ARajaniraiyn%20is%3Amerged",
+      "title": null
+    },
+    {
+      "repo": "2FastLabs/agent-squad",
+      "merged": 5,
+      "latest": "2025-01-28",
+      "url": "https://github.com/2FastLabs/agent-squad/pulls?q=is%3Apr%20author%3ARajaniraiyn%20is%3Amerged",
+      "title": null
+    },
+    {
+      "repo": "assistant-ui/assistant-ui",
+      "merged": 5,
+      "latest": "2025-01-12",
+      "url": "https://github.com/assistant-ui/assistant-ui/pulls?q=is%3Apr%20author%3ARajaniraiyn%20is%3Amerged",
+      "title": null
+    },
+    {
+      "repo": "Yueyanc/electron-bridge-ipc",
+      "merged": 2,
+      "latest": "2024-12-10",
+      "url": "https://github.com/Yueyanc/electron-bridge-ipc/pulls?q=is%3Apr%20author%3ARajaniraiyn%20is%3Amerged",
+      "title": null
+    },
+    {
+      "repo": "boltffi/boltffi",
+      "merged": 1,
+      "latest": "2026-04-26",
+      "url": "https://github.com/boltffi/boltffi/pull/249",
+      "title": "fix(jni): don't look up boltffiFutureContinuationCallback for sync-only callback traits"
+    },
+    {
+      "repo": "goosewobbler/zutron",
+      "merged": 1,
+      "latest": "2024-12-06",
+      "url": "https://github.com/goosewobbler/zutron/pull/67",
+      "title": "Enhance main/zustandBridge to Support `WebContentsView` and `BrowserView` Alongside `BrowserWindow`"
+    },
+    {
+      "repo": "tauri-apps/tauri",
+      "merged": 1,
+      "latest": "2024-05-27",
+      "url": "https://github.com/tauri-apps/tauri/pull/9890",
+      "title": "refactor: rename `tauri::dev` to `is_dev` and mark as constant fn"
+    },
+    {
+      "repo": "ElMassimo/vite-plugin-image-presets",
+      "merged": 1,
+      "latest": "2022-09-12",
+      "url": "https://github.com/ElMassimo/vite-plugin-image-presets/pull/15",
+      "title": "fix: update to sharp@0.30.5"
+    }
+  ]
+}

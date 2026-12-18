@@ -61,6 +61,7 @@ export default defineConfig(({ mode }) => ({
       pages: [
         "/",
         ...COMPANIES.map((company) => `/work/${company}`),
+        "/open-source",
         "/wall-of-papers",
         ...(blogEnabled(loadEnv(mode, process.cwd())) ? ["/feed"] : []),
         { path: "/404", filename: "404.html" },
