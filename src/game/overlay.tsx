@@ -10,13 +10,15 @@ import { findWallpaper, SUMMIT_WALLPAPER_ID } from "@/data/wallpapers";
 import {
   createStored,
   FAVORITE_WALLPAPER_KEY,
+  GAME_MUSIC_KEY,
   GAME_PROGRESS_KEY,
+  GAME_SOUND_KEY,
   store,
 } from "@/lib/stored";
 import { celebrate } from "./confetti";
 import { type Controls, createEngine, type Engine, type Pose } from "./engine";
 import { PLATFORM_ENTER } from "./platform";
-import { playSound } from "./sound";
+import { playSound, playSummit, startAudio, stopAudio } from "./sound";
 import { Sprite } from "./sprites";
 
 // By physical key (`code`), with `key` as the fallback for synthetic and remapped events.
@@ -82,8 +84,9 @@ export function GameOverlay() {
   const [summit, setSummit] = createSignal(false);
   const [running, setRunning] = createSignal(false);
   const [loaded, setLoaded] = createSignal(0);
-  const [sound, setSound] = createSignal(true);
-  const [musicOn, setMusicOn] = createSignal(true);
+  // Both remembered between games; on until turned off, since the game only starts from a click.
+  const [sound, setSound] = createStored(GAME_SOUND_KEY, true);
+  const [musicOn, setMusicOn] = createStored(GAME_MUSIC_KEY, true);
   const sprites = Object.values(Sprite);
   const ready = () => loaded() >= sprites.length;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -93,7 +96,7 @@ export function GameOverlay() {
   let keys: AbortController | undefined;
   const audio = new Audio();
   audio.loop = true;
-  audio.volume = 0.3;
+  audio.volume = 0.18; // under the effects, which carry the play
 
   const stop = () => {
     engine?.stop();
@@ -124,7 +127,10 @@ export function GameOverlay() {
         KEYS[event.code] ?? KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
       if (!name || !engine || event.metaKey || event.ctrlKey || event.altKey)
         return;
+      // Presses typed into a field or a dialog stay there; releases always count, so a key
+      // held while a dialog opened can't stay stuck down.
       if (
+        pressed &&
         event.target instanceof Element &&
         event.target.closest("input, textarea, [role=dialog]")
       )
@@ -147,6 +153,7 @@ export function GameOverlay() {
     // so the page measures at its full height.
     setIntro(false);
     setRunning(true);
+    startAudio();
     if (musicOn()) {
       audio.src ||= music;
       audio.play().catch(() => {});
@@ -176,6 +183,11 @@ export function GameOverlay() {
         )
           return;
         store(GAME_PROGRESS_KEY, true);
+        // The reward dialog takes focus: let go of every key so the player doesn't walk on.
+        if (engine)
+          for (const key of Object.keys(engine.controls))
+            engine.controls[key as keyof Controls] = false;
+        if (sound()) playSummit();
         setSummit(true);
         if (!reducedMotion) celebrate();
       },
@@ -185,6 +197,7 @@ export function GameOverlay() {
   });
   onCleanup(() => {
     stop();
+    stopAudio();
     audio.removeAttribute("src");
   });
 
@@ -205,7 +218,7 @@ export function GameOverlay() {
   };
 
   const toggleMusic = () => {
-    setMusicOn((on) => !on);
+    setMusicOn(!musicOn());
     if (!running()) return;
     if (musicOn()) {
       audio.src ||= music;
@@ -318,7 +331,7 @@ export function GameOverlay() {
               size="icon"
               aria-label="Game sounds"
               aria-pressed={sound() ? "true" : "false"}
-              onClick={() => setSound((on) => !on)}
+              onClick={() => setSound(!sound())}
             >
               <Icon name={sound() ? "volume-2" : "volume-x"} class="size-4" />
             </Button>

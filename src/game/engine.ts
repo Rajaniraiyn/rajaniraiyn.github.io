@@ -162,15 +162,20 @@ export function createEngine(options: EngineOptions) {
     const key = JSON.stringify(placed);
     if (key !== laidOut) {
       laidOut = key;
-      layer.replaceChildren(
-        ...placed.map(({ left, top }) => {
-          const stone = document.createElement("div");
-          stone.className =
-            "absolute h-2 rounded-full bg-foreground/30 shadow-sm";
-          stone.style.cssText = `left:${left}px;top:${top}px;width:${STONE_WIDTH}px`;
-          return stone;
-        }),
-      );
+      // Reuse stones by index, so one the player stands on stays the same element and the
+      // support check below follows it instead of dropping the player through.
+      while (layer.children.length > placed.length)
+        layer.lastElementChild!.remove();
+      while (layer.children.length < placed.length) {
+        const stone = document.createElement("div");
+        stone.className =
+          "absolute h-2 rounded-full bg-foreground/30 shadow-sm";
+        layer.append(stone);
+      }
+      placed.forEach(({ left, top }, index) => {
+        (layer.children[index] as HTMLElement).style.cssText =
+          `left:${left}px;top:${top}px;width:${STONE_WIDTH}px`;
+      });
     }
     for (const [index, { left, top }] of placed.entries()) {
       ledges.push({
@@ -219,7 +224,7 @@ export function createEngine(options: EngineOptions) {
     sinceGround = COYOTE;
     jumpHeld = true;
     setSupport(undefined);
-    options.sound?.("jump", "concrete", 0.5);
+    options.sound?.("jump", "concrete", grounded ? 1 : 0.3);
     return true;
   };
 
