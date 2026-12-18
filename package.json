@@ -1,8 +1,12 @@
 {
   "name": "rajaniraiyn.dev",
+  "version": "4.0.0",
   "homepage": "https://rajaniraiyn.dev/",
-  "description": "Generalist builder of software & intelligent systems.",
+  "description": "Rajaniraiyn Rajagiri (Raj, @rajaniraiyn), software engineer. Client systems, Chromium/CEF browsers, JS/TS compilers and native runtimes, cross-platform desktop and CLI tools, and AI agent harnesses in Rust and TypeScript.",
   "private": true,
+  "sideEffects": [
+    "*.css"
+  ],
   "type": "module",
   "packageManager": "bun@1.4.5",
   "scripts": {
@@ -15,25 +19,25 @@
   "dependencies": {
     "@solidjs/meta": "^2.0.0",
     "@solidjs/router": "^2.0.1",
-    "@solidjs/web": "^2.0.3",
-    "@ui-sdk/core": "^0.1.0-beta.16",
-    "@ui-sdk/solid": "^0.1.0-beta.16",
+    "@solidjs/web": "^2.0.5",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/solid": "0.1.0-beta.26",
     "filesystem-routing": "catalog:",
-    "solid-js": "^2.0.3"
+    "solid-js": "^2.0.5"
   },
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
-    "@mdream/js": "^2.2.0",
+    "@mdream/js": "^2.3.0",
     "@site/cn": "workspace:*",
     "@site/mdx": "workspace:*",
-    "@solidjs/compiler": "2.0.2",
+    "@solidjs/compiler": "2.0.4",
     "@solidjs/vite-plugin": "^3.0.1",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/dom": "^10.4.2",
     "@types/bun": "catalog:",
-    "baseline-browser-mapping": "^2.11.39",
+    "baseline-browser-mapping": "^2.11.45",
     "beasties": "^0.5.5",
-    "mdream": "^2.2.0",
+    "mdream": "^2.3.0",
     "prerender-crawler": "^0.3.0",
     "tailwindcss": "catalog:",
     "tsrs": "7.1.0-beta.tsrs4",
@@ -50,7 +54,7 @@
       "filesystem-routing": "^0.5.0",
       "magic-string": "^0.30.21",
       "tailwindcss": "^4.3.5",
-      "vite": "^8.3.8"
+      "vite": "^8.4.4"
     }
   },
   "patchedDependencies": {

@@ -45,7 +45,7 @@ export default function PostLayout(props: RouteSectionProps) {
           )}
         </Show>
       </div>
-      <article class="flex max-w-prose flex-col gap-4">
+      <article data-prose class="flex max-w-prose flex-col gap-4">
         {props.children}
       </article>
     </main>

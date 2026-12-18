@@ -11,20 +11,22 @@ export const route = {
 };
 
 // The router's tree already drops `(post)`: its children are the local MDX posts, paths relative to /feed.
-const group = Router.routes.find(
-  (entry) => entry.path === "/feed/" && entry.children,
-);
-const localPosts: FeedItem[] = (group?.children ?? []).map((post) => ({
-  kind: "post",
-  href: `${paths.feed}${post.path}`,
-  title: post.info.title,
-  date: post.info.date,
-  description: post.info.description,
-}));
-
-const items: FeedItem[] = [...localPosts, ...externalFeed].sort((a, b) =>
-  b.date.localeCompare(a.date),
-);
+// Built on render, not at module scope, so the eager `route` export doesn't pull the feed data in.
+function feedItems(): FeedItem[] {
+  const group = Router.routes.find(
+    (entry) => entry.path === "/feed/" && entry.children,
+  );
+  const localPosts: FeedItem[] = (group?.children ?? []).map((post) => ({
+    kind: "post",
+    href: `${paths.feed}${post.path}`,
+    title: post.info.title,
+    date: post.info.date,
+    description: post.info.description,
+  }));
+  return [...localPosts, ...externalFeed].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
+}
 
 export default function Feed() {
   return (
@@ -35,7 +37,7 @@ export default function Feed() {
           Notes written here and selected articles on dev.to.
         </p>
       </div>
-      <FeedList items={items} />
+      <FeedList items={feedItems()} />
     </main>
   );
 }
