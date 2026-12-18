@@ -215,11 +215,7 @@ export function UpstreamMap(props: {
               style={percent(entry.rect)}
             >
               <a
-                href={
-                  entry.group.repos.length === 1
-                    ? pullsUrl(entry.group.key)
-                    : undefined
-                }
+                href={pullsUrl(entry.group.key)}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-group={entry.group.key}
@@ -246,16 +242,14 @@ export function UpstreamMap(props: {
             {(group) => (
               <li class="grid gap-1">
                 <a
-                  href={
-                    group.repos.length === 1 ? pullsUrl(group.key) : undefined
-                  }
+                  href={pullsUrl(group.key)}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-group={group.key}
                   class="flex min-h-6 items-baseline justify-between gap-3 text-xs"
                 >
                   <span class="truncate font-semibold">
-                    {group.repos.length === 1 ? group.key : group.label}
+                    {group.key}
                     <Show when={group.employer}>
                       <span class="ml-1.5 rounded-sm bg-employer px-1 font-normal">
                         employer
@@ -305,7 +299,7 @@ export function UpstreamMap(props: {
   );
 }
 
-/** Raw numbers: a repo's (or the small projects') totals, or one PR. */
+/** Raw numbers: a repo's totals and note, or one PR's. */
 function Details(props: { payload: Payload }) {
   const sum = (key: "additions" | "deletions" | "commits") =>
     pulls().reduce((all, pull) => all + pull[key], 0);
@@ -319,9 +313,7 @@ function Details(props: { payload: Payload }) {
     const payload = props.payload;
     if (payload.kind === "pull")
       return `${payload.pull.repo} #${payload.pull.number}`;
-    return payload.group.repos.length === 1
-      ? payload.group.key
-      : payload.group.label;
+    return payload.group.key;
   };
   return (
     <>
@@ -343,15 +335,8 @@ function Details(props: { payload: Payload }) {
         {formatValue(sum("commits"), "commits")} · +
         {plain.format(sum("additions"))} −{plain.format(sum("deletions"))}
       </p>
-      <Show when={group()?.repos.length === 1 && group()!.repos[0]!.note}>
+      <Show when={group()?.repo.note}>
         {(note) => <p class="text-muted-foreground">{note()}</p>}
-      </Show>
-      <Show when={(group()?.repos.length ?? 0) > 1}>
-        <p class="text-muted-foreground">
-          {group()!
-            .repos.map((repo) => repo.name)
-            .join(", ")}
-        </p>
       </Show>
     </>
   );

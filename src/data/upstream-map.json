@@ -12,13 +12,6 @@
       ]
     },
     {
-      "name": "aadhithya/rajiniPP",
-      "pulls": [
-        [26, 5, 5, 1, "2022-09-11"],
-        [27, 582, 571, 4, "2023-02-06"]
-      ]
-    },
-    {
       "name": "abacusai/abacusai-bot",
       "employer": "Abacus.AI",
       "pulls": [
@@ -206,19 +199,7 @@
       "name": "ElMassimo/vite-plugin-image-presets",
       "pulls": [[15, 16, 22, 1, "2022-09-12"]]
     },
-    {
-      "name": "GeorgianStan/context-menu-poc",
-      "pulls": [[2, 1, 1, 1, "2021-07-07"]]
-    },
     { "name": "goosewobbler/zutron", "pulls": [[67, 14, 11, 4, "2024-12-06"]] },
-    {
-      "name": "ironnicko/d2socials",
-      "pulls": [
-        [1, 55, 10, 1, "2021-09-16"],
-        [2, 56, 2, 1, "2021-09-16"],
-        [3, 126, 14, 2, "2021-09-16"]
-      ]
-    },
     {
       "name": "longbridge/nsh",
       "pulls": [
@@ -270,36 +251,13 @@
         [6712, 9, 0, 1, "2026-12-18"]
       ]
     },
-    {
-      "name": "shubhamku044/myportfolio",
-      "pulls": [[1, 4, 1, 1, "2021-07-31"]]
-    },
     { "name": "tauri-apps/tauri", "pulls": [[9890, 15, 5, 2, "2024-05-27"]] },
-    { "name": "Teejaswan/chem", "pulls": [[1, 36, 0, 1, "2022-03-02"]] },
-    {
-      "name": "Teejaswan/spreadsheet",
-      "pulls": [
-        [1, 152, 101, 1, "2022-05-01"],
-        [2, 25, 21, 2, "2022-05-04"],
-        [3, 29, 0, 1, "2022-05-07"],
-        [4, 1, 1, 1, "2022-05-08"]
-      ]
-    },
-    {
-      "name": "Teejaswan/todo",
-      "pulls": [
-        [1, 147, 103, 2, "2022-04-13"],
-        [2, 5, 6, 3, "2022-04-13"],
-        [3, 55, 39, 2, "2022-04-13"]
-      ]
-    },
     {
       "name": "Yueyanc/electron-bridge-ipc",
       "pulls": [
         [1, 2, 2, 1, "2024-12-10"],
         [2, 6, 1, 1, "2024-12-10"]
       ]
-    },
-    { "name": "zriyansh/awesome-os", "pulls": [[3, 1, 1, 7, "2021-08-19"]] }
+    }
   ]
 }

@@ -1,28 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import type { UpstreamPull, UpstreamRepo } from "@/data/upstream";
-import {
-  groups,
-  layout,
-  MINOR_KEY,
-  scaled,
-  spiral,
-  squarify,
-} from "./upstream-layout";
+import { groups, layout, scaled, spiral, squarify } from "./upstream-layout";
 
 const box = { x: 0, y: 0, width: 200, height: 100 };
 const area = (rect: { width: number; height: number }) =>
   rect.width * rect.height;
-const pull = (repo: string, number: number, additions = 10): UpstreamPull => ({
+const pull = (repo: string, number: number): UpstreamPull => ({
   repo,
   number,
-  additions,
+  additions: 10,
   deletions: 0,
   commits: 1,
   merged: "2026-01-01",
 });
-const repo = (name: string, count: number, minor = false): UpstreamRepo => ({
+const repo = (name: string, count: number): UpstreamRepo => ({
   name,
-  minor,
   pulls: Array.from({ length: count }, (_, index) => pull(name, index)),
 });
 
@@ -44,21 +36,11 @@ describe("upstream layout", () => {
     }
   });
 
-  test("folds minor repos into one tile and gives every PR a cell", () => {
-    const repos = [
-      repo("a/big", 20),
-      repo("b/mid", 3),
-      repo("c/x", 1, true),
-      repo("d/y", 2, true),
-    ];
-    const tiles = groups(repos);
-    expect(tiles.map((tile) => tile.key)).toEqual([
-      "a/big",
-      "b/mid",
-      MINOR_KEY,
-    ]);
+  test("one tile per repo, and every PR gets a cell", () => {
+    const tiles = groups([repo("a/big", 20), repo("b/mid", 3), repo("c/x", 1)]);
+    expect(tiles.map((tile) => tile.label)).toEqual(["big", "mid", "x"]);
     const { cells } = layout(tiles, "pulls", box);
-    expect(cells.size).toBe(26);
+    expect(cells.size).toBe(24);
     for (const cell of cells.values()) expect(area(cell)).toBeGreaterThan(0);
   });
 });

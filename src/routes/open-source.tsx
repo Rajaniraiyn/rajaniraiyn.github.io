@@ -9,6 +9,7 @@ import { moreExperiments, moreProjects } from "@/data/open-source";
 import { explorations, projects } from "@/data/projects";
 import {
   communityMerged,
+  communityRepoCount,
   pullsUrl,
   upstreamAlso,
   upstreamRepos,
@@ -25,6 +26,11 @@ export const route = {
 };
 
 /** The full lists behind the home page's curated sections, one anchor each: #projects, #lab, #upstream. */
+// Community repos by PR count, then the employer's, which isn't counted.
+const listed = upstreamRepos.toSorted(
+  (a, b) => Number(Boolean(a.employer)) - Number(Boolean(b.employer)),
+);
+
 export default function OpenSource() {
   return (
     <main class="@container space-y-12 px-2">
@@ -65,11 +71,17 @@ export default function OpenSource() {
       <Section id="upstream" {...sections.upstream}>
         <div class="space-y-6">
           <Upstream />
-          <SubSection title={<>All {communityMerged} merged PRs, by repo</>}>
+          <SubSection
+            title={
+              <>
+                {communityMerged} merged PRs in {communityRepoCount} repos
+              </>
+            }
+          >
             <ul class="divide-y divide-border text-sm">
-              <For each={upstreamRepos}>
+              <For each={listed}>
                 {(repo) => (
-                  <li class="grid gap-0.5 py-2.5 @lg:grid-cols-[14rem_1fr] @lg:gap-4">
+                  <li class="grid gap-0.5 py-2.5 @lg:grid-cols-[19rem_1fr] @lg:gap-4">
                     <a
                       href={pullsUrl(repo.name)}
                       target="_blank"
@@ -84,7 +96,7 @@ export default function OpenSource() {
                     <p class="text-muted-foreground">
                       <Show when={repo.employer}>
                         <span class="mr-1.5 rounded-sm bg-employer px-1 text-xs text-foreground">
-                          employer, not counted
+                          Employer, not counted
                         </span>
                       </Show>
                       {repo.note}

@@ -17,6 +17,18 @@ const NOT_UPSTREAM = [
 const EMPLOYER_OSS: Record<string, string> = {
   "abacusai/abacusai-bot": "Abacus.AI",
 };
+// Friends' and course projects: real merged PRs, but not the work the site is about. Left out of
+// the snapshots entirely, so they're in no map, list, count or chunk.
+const SKIP_UPSTREAM = new Set([
+  "Teejaswan/spreadsheet",
+  "Teejaswan/todo",
+  "Teejaswan/chem",
+  "ironnicko/d2socials",
+  "aadhithya/rajiniPP",
+  "shubhamku044/myportfolio",
+  "zriyansh/awesome-os",
+  "GeorgianStan/context-menu-poc",
+]);
 // Profile, config and boilerplate repos, and early projects that no longer represent the work.
 const SKIP_REPOS = new Set([
   "Rajaniraiyn",
@@ -133,7 +145,11 @@ const found = [
   ).flat(),
 ];
 const pulls = found
-  .filter((pull) => !pull.repository.isPrivate)
+  .filter(
+    (pull) =>
+      !pull.repository.isPrivate &&
+      !SKIP_UPSTREAM.has(pull.repository.nameWithOwner),
+  )
   .map((pull) => {
     const repo = pull.repository.nameWithOwner;
     return {

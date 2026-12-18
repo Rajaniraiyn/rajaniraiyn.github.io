@@ -19,8 +19,6 @@ export type UpstreamRepo = {
   employer?: string;
   /** One plain line on what the PRs did, when there's more to say than the count. */
   note?: string;
-  /** Friends' and course projects: counted, but drawn together in one small group. */
-  minor: boolean;
   pulls: UpstreamPull[];
 };
 
@@ -55,18 +53,6 @@ export const upstreamAlso = [
   },
 ] as const;
 
-// Friends' and course projects: real merged PRs, but not where the work is.
-const MINOR = new Set([
-  "Teejaswan/spreadsheet",
-  "Teejaswan/todo",
-  "Teejaswan/chem",
-  "ironnicko/d2socials",
-  "aadhithya/rajiniPP",
-  "shubhamku044/myportfolio",
-  "zriyansh/awesome-os",
-  "GeorgianStan/context-menu-poc",
-]);
-
 export const upstreamRepos: readonly UpstreamRepo[] = snapshot.repos
   .map((repo) => ({
     name: repo.name,
@@ -74,7 +60,6 @@ export const upstreamRepos: readonly UpstreamRepo[] = snapshot.repos
       ? { employer: repo.employer as string }
       : {}),
     ...(NOTES[repo.name] ? { note: NOTES[repo.name] } : {}),
-    minor: MINOR.has(repo.name),
     pulls: repo.pulls.map(
       ([number, additions, deletions, commits, merged]) => ({
         repo: repo.name,

@@ -131,37 +131,24 @@ export function squarify(weights: readonly number[], box: Rect): Rect[] {
   return rects;
 }
 
-/** A tile on the map: one repo, or the small projects together. */
+/** A tile on the map: one repo and its PRs. */
 export type Group = {
   key: string;
   label: string;
   employer?: string;
-  repos: readonly UpstreamRepo[];
+  repo: UpstreamRepo;
   pulls: readonly UpstreamPull[];
 };
 
-export const MINOR_KEY = "smaller-projects";
-
-/** Repos as tiles, biggest first by PR count, with the minor ones folded into one tile. */
+/** Repos as tiles, in the given order (biggest first). */
 export function groups(repos: readonly UpstreamRepo[]): Group[] {
-  const minor = repos.filter((repo) => repo.minor);
-  const tiles: Group[] = repos
-    .filter((repo) => !repo.minor)
-    .map((repo) => ({
-      key: repo.name,
-      label: repo.name.split("/")[1]!,
-      ...(repo.employer ? { employer: repo.employer } : {}),
-      repos: [repo],
-      pulls: repo.pulls,
-    }));
-  if (minor.length)
-    tiles.push({
-      key: MINOR_KEY,
-      label: `${minor.length} small projects`,
-      repos: minor,
-      pulls: minor.flatMap((repo) => repo.pulls),
-    });
-  return tiles;
+  return repos.map((repo) => ({
+    key: repo.name,
+    label: repo.name.split("/")[1]!,
+    ...(repo.employer ? { employer: repo.employer } : {}),
+    repo,
+    pulls: repo.pulls,
+  }));
 }
 
 export type Layout = {
