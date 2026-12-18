@@ -1,6 +1,6 @@
 import { useSearchParams } from "@solidjs/router";
 import { Portal } from "@solidjs/web";
-import { createSignal, For, onCleanup, onSettled, Show } from "solid-js";
+import { createSignal, flush, For, onCleanup, onSettled, Show } from "solid-js";
 import music from "@/assets/audio/8-bit-background.mp3?url";
 import { Button } from "@/components/atoms/button";
 import { Icon, type IconName } from "@/components/atoms/icon";
@@ -40,9 +40,13 @@ const KEYS: Record<string, keyof Controls> = {
   ShiftRight: "walk",
 };
 
+// Fluent Emoji's animated people, facing the way they move. In the air they keep running the same
+// way, like the original: no spin.
 const sprite = (pose: Pose, facing: -1 | 1) =>
   pose === "air"
-    ? Sprite.CARTWHEELING
+    ? facing > 0
+      ? Sprite.RUNNING_RIGHT
+      : Sprite.RUNNING_LEFT
     : pose === "dance"
       ? Sprite.DANCING
       : pose === "stand"
@@ -64,7 +68,7 @@ const HELP: readonly (readonly [string, readonly string[]])[] = [
 
 /**
  * The platformer, loaded only with `?game=true`: an instructions dialog that preloads the sprites,
- * then the player, the HUD and the controls. Reaching the first highlight on the page (the summit)
+ * then the player, the HUD and the controls. Reaching the top of the page (the `data-summit` ledge)
  * the first time wins the game-tower backdrop. Leaving removes every trace: listeners, loop, audio.
  */
 export function GameOverlay() {
@@ -184,6 +188,22 @@ export function GameOverlay() {
     audio.removeAttribute("src");
   });
 
+  // The reward lands as a reveal: the new backdrop opens out in a circle from the button, as a
+  // view transition (motion.css). Without the API, or with reduced motion, it just appears.
+  const revealReward = (event: MouseEvent) => {
+    const apply = () => {
+      setFavorite(SUMMIT_WALLPAPER_ID);
+      flush();
+    };
+    if (!("startViewTransition" in document) || reducedMotion) return apply();
+    const root = document.documentElement;
+    root.style.setProperty("--reveal-x", `${event.clientX}px`);
+    root.style.setProperty("--reveal-y", `${event.clientY}px`);
+    root.dataset.reveal = "";
+    const transition = document.startViewTransition(apply);
+    void transition.finished.finally(() => delete root.dataset.reveal);
+  };
+
   const toggleMusic = () => {
     setMusicOn((on) => !on);
     if (!running()) return;
@@ -254,15 +274,11 @@ export function GameOverlay() {
         onOpenChange={setSummit}
         icon="mountain"
         title="Summit reached"
-        description="You climbed from the footer to the first highlight on the page. Take the view with you, or keep wandering."
+        description="You climbed from the footer all the way to the top. Take the view with you, or keep wandering."
       >
         <div class="grid gap-2">
           <Show when={findWallpaper(favorite())?.id !== SUMMIT_WALLPAPER_ID}>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setFavorite(SUMMIT_WALLPAPER_ID)}
-            >
+            <Button variant="outline" size="lg" onClick={revealReward}>
               <Icon name="heart" class="size-4" />
               Set summit wallpaper
             </Button>

@@ -1,6 +1,8 @@
 // A small DOM platformer. The page is the level: every `[data-platform]` element's top edge is a
 // one-way ledge (jump up through it, land on it, drop down with ↓), and the bottom of the document
-// is the floor. Physics run at a fixed step, so jumps reach the same height at any frame rate.
+// is the floor. Where the layout leaves a vertical gap a single jump can't clear, the engine adds
+// small stepping stones of its own, so the top is reachable at every width. Physics run at a fixed
+// step, so jumps reach the same height at any frame rate.
 import { PLATFORM_ENTER, PLATFORM_LEAVE, type Surface } from "./platform";
 
 export type Controls = {
@@ -18,13 +20,16 @@ const GRAVITY = 2600; // px/s²
 const RUN = 340; // px/s
 const WALK = 150;
 const ACCEL = 2400;
-const JUMP = 980; // px/s: reaches ~185px, ~350px with the air jump
+const JUMP = 1060; // px/s: a jump clears ~215px, ~390px with the air jump
 const AIR_JUMPS = 1;
 const MAX_FALL = 1500;
 const COYOTE = 0.1; // s after leaving a ledge that a jump still counts as grounded
 const BUFFER = 0.12; // s before landing that a jump press is remembered
 const HALF_WIDTH = 14; // the feet's half width, narrower than the 80px sprite
 const DROP = 0.3; // s a dropped-through ledge is ignored
+const MAX_GAP = 160; // px: taller gaps between ledges get stepping stones
+const STONE_WIDTH = 128;
+const ZIGZAG = 96; // px each stone shifts sideways from the one below
 
 type Ledge = {
   element: Element;
@@ -33,6 +38,50 @@ type Ledge = {
   right: number;
   top: number;
 };
+
+/**
+ * Stepping stones for every vertical gap taller than MAX_GAP between consecutive ledges: a short
+ * zigzag stair rising from the middle of the ledge below the gap, so each stone is a straight jump
+ * from the one under it.
+ */
+export function stones(
+  ledges: readonly { top: number; left: number; right: number }[],
+  floor: number,
+  column: { left: number; right: number },
+) {
+  const below = new Map<number, { left: number; right: number }>();
+  for (const ledge of ledges) {
+    const top = Math.round(ledge.top);
+    const widest = below.get(top);
+    if (!widest || ledge.right - ledge.left > widest.right - widest.left)
+      below.set(top, ledge);
+  }
+  below.set(Math.round(floor), column);
+  const tops = [...below.keys()].sort((a, b) => a - b);
+  const result: { left: number; top: number }[] = [];
+  for (let index = 1; index < tops.length; index++) {
+    const upper = tops[index - 1]!;
+    const lower = tops[index]!;
+    const gap = lower - upper;
+    if (gap <= MAX_GAP) continue;
+    const span = below.get(lower)!;
+    const base = Math.min(
+      Math.max(
+        (span.left + span.right) / 2 - STONE_WIDTH / 2 - ZIGZAG / 2,
+        column.left,
+      ),
+      column.right - STONE_WIDTH - ZIGZAG,
+    );
+    const count = Math.ceil(gap / MAX_GAP) - 1;
+    for (let step = 1; step <= count; step++) {
+      result.push({
+        left: Math.round(Math.max(base + (step % 2 ? 0 : ZIGZAG), 0)),
+        top: Math.round(lower - (gap * step) / (count + 1)),
+      });
+    }
+  }
+  return result;
+}
 
 export type EngineOptions = {
   /** Draws the player: feet at (x, y) in document coordinates, facing left or right. */
@@ -51,6 +100,11 @@ export function createEngine(options: EngineOptions) {
     down: false,
   };
   let ledges: Ledge[] = [];
+  // The engine's own stepping stones, drawn in a layer of their own.
+  const layer = document.createElement("div");
+  layer.setAttribute("aria-hidden", "true");
+  layer.className = "pointer-events-none absolute inset-x-0 top-0 z-90";
+  let laidOut = "";
   let dirty = true;
   let floor = 0;
   let width = 0;
@@ -83,16 +137,53 @@ export function createEngine(options: EngineOptions) {
       const rect = element.getBoundingClientRect();
       // Hidden ones (closed accordion panels, display: none) measure as empty.
       if (rect.width < 8 || rect.height === 0) continue;
+      // Clip to the page, so content scrolled out of a horizontal scroller isn't a ledge.
+      const left = Math.max(rect.left + scrollX, 0);
+      const right = Math.min(rect.right + scrollX, width);
+      if (right - left < 8) continue;
       ledges.push({
         element,
         surface: element.dataset.platform as Surface,
-        left: rect.left + scrollX,
-        right: rect.right + scrollX,
+        left,
+        right,
         top: rect.top + scrollY,
       });
     }
+    const main = document.querySelector("main")?.getBoundingClientRect();
+    const column = main
+      ? { left: main.left + scrollX, right: main.right + scrollX }
+      : { left: 0, right: width };
+    // Only ledges wide enough to aim for count as steps up.
+    const placed = stones(
+      ledges.filter((ledge) => ledge.right - ledge.left >= 40),
+      floor,
+      column,
+    );
+    const key = JSON.stringify(placed);
+    if (key !== laidOut) {
+      laidOut = key;
+      layer.replaceChildren(
+        ...placed.map(({ left, top }) => {
+          const stone = document.createElement("div");
+          stone.className =
+            "absolute h-2 rounded-full bg-foreground/30 shadow-sm";
+          stone.style.cssText = `left:${left}px;top:${top}px;width:${STONE_WIDTH}px`;
+          return stone;
+        }),
+      );
+    }
+    for (const [index, { left, top }] of placed.entries()) {
+      ledges.push({
+        element: layer.children[index]!,
+        surface: "plate",
+        left,
+        right: left + STONE_WIDTH,
+        top,
+      });
+    }
     // Keep standing on the same element after a layout change: follow it, or fall if it's gone.
-    if (support && support !== "floor") {
+    if (support === "floor") y = floor;
+    else if (support) {
       const current = support.element;
       const moved = ledges.find((ledge) => ledge.element === current);
       if (moved) y = moved.top;
@@ -112,6 +203,11 @@ export function createEngine(options: EngineOptions) {
     after?.dispatchEvent(new CustomEvent(PLATFORM_ENTER, { bubbles: true }));
   };
 
+  const centre = () => {
+    const main = document.querySelector("main")?.getBoundingClientRect();
+    return main ? main.left + window.scrollX + main.width / 2 : width / 2;
+  };
+
   const surfaceOf = (ledge: Ledge | "floor" | undefined): Surface =>
     ledge && ledge !== "floor" ? ledge.surface : "concrete";
 
@@ -119,7 +215,7 @@ export function createEngine(options: EngineOptions) {
     const grounded = support !== undefined || sinceGround < COYOTE;
     if (!grounded && airJumps === 0) return false;
     if (!grounded) airJumps -= 1;
-    vy = grounded ? -JUMP : -JUMP * 0.85;
+    vy = grounded ? -JUMP : -JUMP * 0.9;
     sinceGround = COYOTE;
     jumpHeld = true;
     setSupport(undefined);
@@ -259,14 +355,19 @@ export function createEngine(options: EngineOptions) {
     dirty = true;
   };
   const resize = new ResizeObserver(invalidate);
-  const mutations = new MutationObserver(invalidate);
+  // Changes inside the stone layer are the engine's own; anything else may move a ledge.
+  const mutations = new MutationObserver((records) => {
+    if (records.some((record) => !layer.contains(record.target))) invalidate();
+  });
   const listening = new AbortController();
 
   return {
     controls,
     /** Starts at the bottom of the page, in view. */
     start() {
+      document.body.append(layer);
       measure();
+      x = centre();
       y = floor;
       setSupport("floor");
       resize.observe(document.documentElement);
@@ -289,6 +390,7 @@ export function createEngine(options: EngineOptions) {
       mutations.disconnect();
       listening.abort();
       setSupport(undefined);
+      layer.remove();
     },
   };
 }

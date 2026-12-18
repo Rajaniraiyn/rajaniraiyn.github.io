@@ -58,7 +58,10 @@ function Backdrop(props: { src: string | undefined }) {
         <div
           aria-hidden="true"
           class="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center opacity-25 [image-rendering:pixelated]"
-          style={{ "background-image": `url(${src()})` }}
+          style={{
+            "background-image": `url(${src()})`,
+            "view-transition-name": "backdrop",
+          }}
         />
       )}
     </Show>

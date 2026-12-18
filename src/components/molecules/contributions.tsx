@@ -60,6 +60,7 @@ export function Contributions() {
         <div
           dir="ltr"
           role="img"
+          {...platform("grass")}
           aria-label={`${total} GitHub contributions in the last year`}
           class="grid w-full min-w-fit grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] [grid-auto-columns:minmax(0.5625rem,1fr)] [grid-template-columns:auto]"
         >
@@ -81,7 +82,6 @@ export function Contributions() {
                   {(day) =>
                     day ? (
                       <span
-                        {...platform("wood")}
                         data-date={day.date}
                         data-count={day.count}
                         data-level={day.level}

@@ -32,6 +32,25 @@
   }
 }
 
+/* The summit reward: the new backdrop opens out in a circle from where it was claimed. */
+[data-reveal]::view-transition-group(root),
+[data-reveal]::view-transition-old(backdrop) {
+  animation: none;
+}
+
+[data-reveal]::view-transition-new(backdrop) {
+  animation: backdrop-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes backdrop-reveal {
+  from {
+    clip-path: circle(0 at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--reveal-x) var(--reveal-y));
+  }
+}
+
 @keyframes signature-draw {
   to {
     stroke-dashoffset: 0;
