@@ -4,23 +4,35 @@ import { omit, type ComponentProps } from "solid-js";
 import type { Href } from "./link";
 
 export type ButtonProps = Omit<ComponentProps<typeof Primitive>, "class"> & {
-  variant?: "solid" | "outline" | "ghost";
+  variant?: "solid" | "outline" | "ghost" | "destructive" | "overlay";
+  size?: "md" | "lg" | "icon" | "icon-lg";
 };
 
 export function Button(props: ButtonProps) {
   return (
     <Primitive
-      {...omit(props, "variant")}
+      {...omit(props, "variant", "size")}
       class={cn(
-        "box-border inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg px-4",
+        "box-border inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-lg border",
         "text-sm font-medium whitespace-nowrap no-underline",
-        "transition-colors",
-        "aria-disabled:pointer-events-none aria-disabled:opacity-50",
+        "transition-[background-color,color,scale] active:scale-[0.98]",
+        "aria-disabled:pointer-events-none aria-disabled:opacity-60 data-disabled:pointer-events-none data-disabled:opacity-60",
+        props.size === "lg"
+          ? "min-h-10 px-4"
+          : props.size === "icon"
+            ? "size-9"
+            : props.size === "icon-lg"
+              ? "size-12"
+              : "min-h-8 px-3",
         props.variant === "solid"
-          ? "bg-primary text-primary-foreground hover:bg-primary/90"
+          ? "border-primary bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
           : props.variant === "ghost"
-            ? "text-foreground hover:bg-muted"
-            : "border border-border bg-background text-foreground shadow-xs hover:bg-muted",
+            ? "border-transparent text-foreground hover:bg-accent"
+            : props.variant === "destructive"
+              ? "border-destructive bg-destructive text-white shadow-xs hover:bg-destructive/90"
+              : props.variant === "overlay"
+                ? "rounded-full border-transparent bg-black/50 text-white backdrop-blur-sm hover:bg-black/70"
+                : "border-border bg-background/95 text-foreground shadow-xs backdrop-blur-sm hover:bg-accent",
       )}
     />
   );

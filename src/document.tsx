@@ -1,6 +1,7 @@
 import { HydrationScript, isServer, NoHydration } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import favicon from "./assets/favicon.svg?no-inline";
+import { legacyHashPath } from "./lib/legacy-hash";
 import { site } from "./site";
 
 export default function Document(props: ParentProps) {
@@ -14,31 +15,43 @@ export default function Document(props: ParentProps) {
               <meta charset="utf-8" />
               <meta
                 name="viewport"
-                content="width=device-width, initial-scale=1"
+                content="width=device-width, initial-scale=1, viewport-fit=cover"
               />
               <meta name="color-scheme" content="light dark" />
               <meta name="text-scale" content="scale" />
+              <meta
+                name="theme-color"
+                media="(prefers-color-scheme: light)"
+                content="#ffffff"
+              />
+              <meta
+                name="theme-color"
+                media="(prefers-color-scheme: dark)"
+                content="#09090b"
+              />
+              {/* v3's hash routes (/#/work/@abacus) land on the new paths before anything renders. */}
+              <script
+                innerHTML={`var p=(${legacyHashPath})(location.hash,${JSON.stringify(import.meta.env.BASE_URL)});if(p)location.replace(p)`}
+              />
               <link rel="icon" type="image/svg+xml" href={favicon} />
               <meta name="author" content={site.author} />
               <meta property="og:site_name" content={site.name} />
+              <meta property="og:locale" content="en_US" />
               <meta property="og:image" content={site.image} />
               <meta property="og:image:width" content="512" />
               <meta property="og:image:height" content="512" />
               <meta property="og:image:alt" content={site.imageAlt} />
               <meta name="twitter:card" content="summary" />
-              <meta
-                name="twitter:site"
-                content={
-                  site.profiles.find((profile) => profile.handle)?.handle
-                }
-              />
-              <title>{site.name}</title>
+              <meta name="twitter:site" content={site.handle} />
+              <meta name="twitter:creator" content={site.handle} />
+              <meta name="twitter:image" content={site.image} />
+              <title>{site.title}</title>
             </>
           )}
         </NoHydration>
         <HydrationScript />
       </head>
-      <body class="mx-auto max-w-2xl bg-background px-4 pt-0 pb-12 font-sans text-foreground">
+      <body class="min-h-dvh bg-background font-sans text-foreground antialiased">
         {props.children}
       </body>
     </html>

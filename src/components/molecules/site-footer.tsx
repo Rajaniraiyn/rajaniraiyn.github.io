@@ -1,27 +1,32 @@
-import { For } from "solid-js";
-import { site } from "@/site";
-import { Link } from "../atoms/link";
+import { Show } from "solid-js";
+import { PillLink } from "../atoms/pill-link";
+import type { Href } from "../atoms/link";
+import { Signature } from "./signature";
 
-export function SiteFooter() {
+export function SiteFooter(props: {
+  author: string;
+  playHref: Href;
+  backdropsHref: Href;
+  gameActive: boolean;
+}) {
   return (
-    <footer class="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-sm text-muted-foreground">
-      <span>
-        {site.author} · {site.location}
-      </span>
-      <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
-        <li>
-          <Link href={`mailto:${site.email}`}>Email</Link>
-        </li>
-        <For each={site.profiles}>
-          {(profile) => (
-            <li>
-              <Link href={profile.url} rel="me">
-                {profile.name}
-              </Link>
-            </li>
-          )}
-        </For>
-      </ul>
+    <footer class="mx-auto max-w-3xl border-t border-border/40 p-3 pt-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 px-2">
+        <nav aria-label="Extras" class="flex items-center gap-3">
+          <Show when={!props.gameActive}>
+            <PillLink href={props.playHref} icon="gamepad-2" noscroll>
+              Play platformer
+            </PillLink>
+          </Show>
+          <PillLink href={props.backdropsHref} icon="palette">
+            Backdrops
+          </PillLink>
+        </nav>
+        <p class="text-xs text-muted-foreground">
+          © {new Date().getFullYear()} {props.author}
+        </p>
+        <Signature />
+      </div>
     </footer>
   );
 }

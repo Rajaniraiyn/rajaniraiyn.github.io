@@ -1,54 +1,91 @@
-import { useLocation } from "@solidjs/router";
-import { For, Show } from "solid-js";
-import { pagePath } from "@/meta";
+import { cn } from "@site/cn";
+import { useNavigate } from "@solidjs/router";
+import { createSignal, Show } from "solid-js";
+import { ScrambleText } from "../atoms/scramble-text";
 import type { Href } from "../atoms/link";
-import { Portrait } from "../atoms/portrait";
 
-export interface NavItem {
-  readonly label: string;
-  readonly href: Href;
+export const NAMES = ["Rajaniraiyn", "Raj", "Rajagiri"] as const;
+
+/** The concave corner that joins the name tab to the page edge it hangs from. */
+function CornerCutout(props: { flip?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 30 30"
+      aria-hidden="true"
+      class={cn("size-7 shrink-0 fill-background", props.flip && "rotate-90")}
+    >
+      <path d="M30 0H0V30C0 13.431 13.431 0 30 0Z" />
+    </svg>
+  );
 }
 
-const linkClass =
-  "rounded-sm text-sm text-muted-foreground no-underline underline-offset-4 transition-colors hover:text-foreground data-active:font-medium data-active:text-foreground data-active:underline data-active:decoration-foreground";
-
+/**
+ * A tab that hangs from the top of the page. On home the name is the page's heading and cycles
+ * through Rajaniraiyn, Raj and Rajagiri when pressed; elsewhere the whole bar leads home.
+ * With a backdrop wallpaper saved, the tab centers and curves on both sides.
+ */
 export function SiteHeader(props: {
-  brand: string;
   home: Href;
-  links: readonly NavItem[];
+  isHome: boolean;
+  centered: boolean;
 }) {
-  const location = useLocation();
-  const isHome = () =>
-    pagePath(location.pathname) === pagePath(String(props.home));
+  const navigate = useNavigate();
+  const [index, setIndex] = createSignal(0);
+  const name = () => NAMES[index()]!;
+
+  const Label = () => (
+    <span class="block font-pixel text-3xl leading-none font-extrabold uppercase">
+      <ScrambleText text={name()} />
+    </span>
+  );
 
   return (
-    <div class="sticky top-0 z-20 -mx-4 mb-6 px-4">
-      <header class="site-header-bar relative flex h-14 items-center justify-between gap-4 bg-background/85 backdrop-blur-md">
-        <div class="flex min-w-0 items-center">
-          <Show when={!isHome()}>
-            <a
-              href={props.home}
-              class="flex w-fit items-center gap-2 rounded-sm text-sm font-semibold tracking-tight text-foreground no-underline"
-            >
-              <Portrait variant="header" alt="" />
-              <span class="vt-author w-fit">{props.brand}</span>
-            </a>
+    <header
+      class="sticky top-0 z-40 cursor-pointer select-none"
+      onClick={() => props.isHome || navigate(String(props.home))}
+    >
+      <div class="h-1 w-full bg-background" />
+      <div class="mx-auto max-w-3xl">
+        <div class={cn("flex", props.centered && "justify-center")}>
+          <Show when={props.centered}>
+            <CornerCutout flip />
           </Show>
+          <div
+            class={cn(
+              "site-name bg-background py-3 pr-4 pl-2",
+              props.centered ? "rounded-b-4xl px-4" : "rounded-br-4xl",
+            )}
+          >
+            <Show
+              when={props.isHome}
+              fallback={
+                <a href={props.home} title="Back to home" class="block py-2">
+                  <Label />
+                </a>
+              }
+            >
+              <h1>
+                <button
+                  type="button"
+                  title="Click to cycle Rajaniraiyn / Raj / Rajagiri"
+                  class="block cursor-pointer py-2"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    getSelection()?.removeAllRanges();
+                    setIndex((current) => (current + 1) % NAMES.length);
+                  }}
+                >
+                  <Label />
+                </button>
+              </h1>
+            </Show>
+          </div>
+          <CornerCutout />
         </div>
-        <nav aria-label="Primary">
-          <ul class="m-0 flex list-none items-center gap-5 p-0">
-            <For each={props.links}>
-              {(item) => (
-                <li>
-                  <a href={item.href} class={linkClass}>
-                    {item.label}
-                  </a>
-                </li>
-              )}
-            </For>
-          </ul>
-        </nav>
-      </header>
-    </div>
+        <Show when={!props.centered}>
+          <CornerCutout />
+        </Show>
+      </div>
+    </header>
   );
 }
