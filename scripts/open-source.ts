@@ -19,17 +19,6 @@ const NOT_UPSTREAM = [
 const EMPLOYER_OSS: Record<string, string> = {
   "abacusai/abacusai-bot": "Abacus.AI",
 };
-// Toy repos of friends and course projects: real PRs, but not worth a visitor's attention.
-const SKIP_UPSTREAM = new Set([
-  "Teejaswan/spreadsheet",
-  "Teejaswan/todo",
-  "Teejaswan/chem",
-  "ironnicko/d2socials",
-  "aadhithya/rajiniPP",
-  "shubhamku044/myportfolio",
-  "zriyansh/awesome-os",
-  "GeorgianStan/context-menu-poc",
-]);
 // Profile, config and boilerplate repos, and early projects that no longer represent the work.
 const SKIP_REPOS = new Set([
   "Rajaniraiyn",
@@ -116,11 +105,7 @@ const found = [
   ).flat(),
 ];
 const pulls = found
-  .filter(
-    (pull) =>
-      !pull.repository.isPrivate &&
-      !SKIP_UPSTREAM.has(pull.repository.nameWithOwner),
-  )
+  .filter((pull) => !pull.repository.isPrivate)
   .map((pull) => {
     const repo = pull.repository.nameWithOwner;
     return {
@@ -144,5 +129,25 @@ await Bun.write(
 await Bun.write(
   resolve(import.meta.dir, "../src/data/upstream.json"),
   `${JSON.stringify({ syncedAt: new Date().toISOString().slice(0, 10), pulls }, null, 1)}\n`,
+);
+// The upstream map's own data: per repo, each PR as [number, additions, deletions, commits, merged],
+// without titles, so the map's chunk stays small (titles load from upstream.json on hover).
+const byRepo = Map.groupBy(pulls, (pull) => pull.repo);
+await Bun.write(
+  resolve(import.meta.dir, "../src/data/upstream-map.json"),
+  `${JSON.stringify({
+    syncedAt: new Date().toISOString().slice(0, 10),
+    repos: [...byRepo].map(([name, items]) => ({
+      name,
+      ...(items[0]!.employer ? { employer: items[0]!.employer } : {}),
+      pulls: items.map((pull) => [
+        pull.number,
+        pull.additions,
+        pull.deletions,
+        pull.commits,
+        pull.merged,
+      ]),
+    })),
+  })}\n`,
 );
 console.log(`${repos.length} repos, ${pulls.length} upstream PRs`);

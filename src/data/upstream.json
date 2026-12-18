@@ -52,6 +52,26 @@
       "commits": 1
     },
     {
+      "repo": "aadhithya/rajiniPP",
+      "number": 26,
+      "title": "refactor: fix typos",
+      "url": "https://github.com/aadhithya/rajiniPP/pull/26",
+      "merged": "2022-09-11",
+      "additions": 5,
+      "deletions": 5,
+      "commits": 1
+    },
+    {
+      "repo": "aadhithya/rajiniPP",
+      "number": 27,
+      "title": "Security vulnerablity fixes",
+      "url": "https://github.com/aadhithya/rajiniPP/pull/27",
+      "merged": "2023-02-06",
+      "additions": 582,
+      "deletions": 571,
+      "commits": 4
+    },
+    {
       "repo": "abacusai/abacusai-bot",
       "number": 12,
       "title": "Preserve browser profiles during development",
@@ -1959,6 +1979,16 @@
       "commits": 1
     },
     {
+      "repo": "GeorgianStan/context-menu-poc",
+      "number": 2,
+      "title": "fix typo errors",
+      "url": "https://github.com/GeorgianStan/context-menu-poc/pull/2",
+      "merged": "2021-07-07",
+      "additions": 1,
+      "deletions": 1,
+      "commits": 1
+    },
+    {
       "repo": "goosewobbler/zutron",
       "number": 67,
       "title": "Enhance main/zustandBridge to Support `WebContentsView` and `BrowserView` Alongside `BrowserWindow`",
@@ -1967,6 +1997,36 @@
       "additions": 14,
       "deletions": 11,
       "commits": 4
+    },
+    {
+      "repo": "ironnicko/d2socials",
+      "number": 1,
+      "title": "improved UI",
+      "url": "https://github.com/ironnicko/d2socials/pull/1",
+      "merged": "2021-09-16",
+      "additions": 55,
+      "deletions": 10,
+      "commits": 1
+    },
+    {
+      "repo": "ironnicko/d2socials",
+      "number": 2,
+      "title": "added cool hover effects",
+      "url": "https://github.com/ironnicko/d2socials/pull/2",
+      "merged": "2021-09-16",
+      "additions": 56,
+      "deletions": 2,
+      "commits": 1
+    },
+    {
+      "repo": "ironnicko/d2socials",
+      "number": 3,
+      "title": "Improved add UI",
+      "url": "https://github.com/ironnicko/d2socials/pull/3",
+      "merged": "2021-09-16",
+      "additions": 126,
+      "deletions": 14,
+      "commits": 2
     },
     {
       "repo": "longbridge/nsh",
@@ -2429,6 +2489,16 @@
       "commits": 1
     },
     {
+      "repo": "shubhamku044/myportfolio",
+      "number": 1,
+      "title": "fixed scrollbars in contents",
+      "url": "https://github.com/shubhamku044/myportfolio/pull/1",
+      "merged": "2021-07-31",
+      "additions": 4,
+      "deletions": 1,
+      "commits": 1
+    },
+    {
       "repo": "tauri-apps/tauri",
       "number": 9890,
       "title": "refactor: rename `tauri::dev` to `is_dev` and mark as constant fn",
@@ -2436,6 +2506,86 @@
       "merged": "2024-05-27",
       "additions": 15,
       "deletions": 5,
+      "commits": 2
+    },
+    {
+      "repo": "Teejaswan/chem",
+      "number": 1,
+      "title": "Create `deploy.yaml`",
+      "url": "https://github.com/Teejaswan/chem/pull/1",
+      "merged": "2022-03-02",
+      "additions": 36,
+      "deletions": 0,
+      "commits": 1
+    },
+    {
+      "repo": "Teejaswan/spreadsheet",
+      "number": 1,
+      "title": "Functional rewamp",
+      "url": "https://github.com/Teejaswan/spreadsheet/pull/1",
+      "merged": "2022-05-01",
+      "additions": 152,
+      "deletions": 101,
+      "commits": 1
+    },
+    {
+      "repo": "Teejaswan/spreadsheet",
+      "number": 2,
+      "title": "fix delete functionality",
+      "url": "https://github.com/Teejaswan/spreadsheet/pull/2",
+      "merged": "2022-05-04",
+      "additions": 25,
+      "deletions": 21,
+      "commits": 2
+    },
+    {
+      "repo": "Teejaswan/spreadsheet",
+      "number": 3,
+      "title": "Add Download support",
+      "url": "https://github.com/Teejaswan/spreadsheet/pull/3",
+      "merged": "2022-05-07",
+      "additions": 29,
+      "deletions": 0,
+      "commits": 1
+    },
+    {
+      "repo": "Teejaswan/spreadsheet",
+      "number": 4,
+      "title": "fix for chrome",
+      "url": "https://github.com/Teejaswan/spreadsheet/pull/4",
+      "merged": "2022-05-08",
+      "additions": 1,
+      "deletions": 1,
+      "commits": 1
+    },
+    {
+      "repo": "Teejaswan/todo",
+      "number": 1,
+      "title": "tiny contribution",
+      "url": "https://github.com/Teejaswan/todo/pull/1",
+      "merged": "2022-04-13",
+      "additions": 147,
+      "deletions": 103,
+      "commits": 2
+    },
+    {
+      "repo": "Teejaswan/todo",
+      "number": 2,
+      "title": "Fix bugs by me",
+      "url": "https://github.com/Teejaswan/todo/pull/2",
+      "merged": "2022-04-13",
+      "additions": 5,
+      "deletions": 6,
+      "commits": 3
+    },
+    {
+      "repo": "Teejaswan/todo",
+      "number": 3,
+      "title": "Improve UX",
+      "url": "https://github.com/Teejaswan/todo/pull/3",
+      "merged": "2022-04-13",
+      "additions": 55,
+      "deletions": 39,
       "commits": 2
     },
     {
@@ -2457,6 +2607,16 @@
       "additions": 6,
       "deletions": 1,
       "commits": 1
+    },
+    {
+      "repo": "zriyansh/awesome-os",
+      "number": 3,
+      "title": "Optimized media",
+      "url": "https://github.com/zriyansh/awesome-os/pull/3",
+      "merged": "2021-08-19",
+      "additions": 1,
+      "deletions": 1,
+      "commits": 7
     }
   ]
 }

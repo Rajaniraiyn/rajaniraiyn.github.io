@@ -54,7 +54,7 @@
     {
       "name": "CefSwift",
       "description": "Build Chromium browsers and apps for macOS in Swift and SwiftUI, on official prebuilt CEF: Chrome tabs, extensions and profiles, without building Chromium.",
-      "stars": 24,
+      "stars": 25,
       "language": "Swift",
       "archived": false,
       "updated": "2026-12-11",
