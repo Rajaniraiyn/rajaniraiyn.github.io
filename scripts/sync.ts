@@ -20,18 +20,9 @@ const TRACKED_REPOS = [
   "rajeo",
 ] as const;
 
-const LEVEL_MAP: Record<string, 0 | 1 | 2 | 3 | 4> = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-};
-
 interface GhDay {
   date: string;
   contributionCount: number;
-  contributionLevel: string;
 }
 
 interface GhGraphQLResponse {
@@ -65,7 +56,7 @@ async function fetchGitHub() {
         contributionCalendar {
           totalContributions
           weeks {
-            contributionDays { date contributionCount contributionLevel }
+            contributionDays { date contributionCount }
           }
         }
       }
@@ -111,12 +102,12 @@ async function fetchGitHub() {
   const user = payload.data.user;
   const cal = user.contributionsCollection.contributionCalendar;
 
-  // Compact encoding: only store the first day's ISO date + parallel arrays of counts & levels.
+  // Compact encoding: only store the first day's ISO date + the daily counts. Levels are computed
+  // from the counts on our own scale (src/lib/levels.ts), not GitHub's quartiles.
   // Reconstructing dates in the client takes 3 lines and shrinks synced.json from 29 KB to ~3.5 KB.
   const allDays = cal.weeks.flatMap((week) => week.contributionDays);
   const startDate = allDays[0]?.date ?? "";
   const counts = allDays.map((day) => day.contributionCount);
-  const levels = allDays.map((day) => LEVEL_MAP[day.contributionLevel] ?? 0);
 
   // Compute current & longest streak from the calendar.
   let longestStreak = 0;
@@ -149,7 +140,6 @@ async function fetchGitHub() {
     longestStreak,
     startDate,
     counts,
-    levels,
     stars,
   };
 }

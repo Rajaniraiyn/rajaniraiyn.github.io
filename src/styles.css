@@ -74,12 +74,14 @@
   --ui-font-size: 0.875rem;
   --ui-popover: light-dark(oklch(1 0 0), oklch(0.21 0.006 285.885));
   --ui-overlay: light-dark(oklch(0 0 0 / 0.32), oklch(0 0 0 / 0.6));
-  /* Contribution levels 0 to 4: the text color at rising strength, so the calendar follows the theme. */
+  /* Contribution levels 0 to 6: the text color at rising strength, so the calendar follows the theme. */
   --ui-level-0: var(--ui-muted);
-  --ui-level-1: color-mix(in oklab, var(--ui-foreground) 22%, transparent);
-  --ui-level-2: color-mix(in oklab, var(--ui-foreground) 42%, transparent);
-  --ui-level-3: color-mix(in oklab, var(--ui-foreground) 66%, transparent);
-  --ui-level-4: var(--ui-foreground);
+  --ui-level-1: color-mix(in oklab, var(--ui-foreground) 14%, transparent);
+  --ui-level-2: color-mix(in oklab, var(--ui-foreground) 26%, transparent);
+  --ui-level-3: color-mix(in oklab, var(--ui-foreground) 40%, transparent);
+  --ui-level-4: color-mix(in oklab, var(--ui-foreground) 56%, transparent);
+  --ui-level-5: color-mix(in oklab, var(--ui-foreground) 76%, transparent);
+  --ui-level-6: var(--ui-foreground);
   /* Employer open source in the upstream treemap: a muted blue, apart from community work. */
   --ui-employer: light-dark(
     oklch(0.55 0.09 250 / 0.22),
@@ -114,6 +116,8 @@
   --color-level-2: var(--ui-level-2);
   --color-level-3: var(--ui-level-3);
   --color-level-4: var(--ui-level-4);
+  --color-level-5: var(--ui-level-5);
+  --color-level-6: var(--ui-level-6);
   --color-employer: var(--ui-employer);
 }
 

@@ -1,12 +1,15 @@
 import { For } from "solid-js";
 import { github } from "@/data/synced.json";
 import { platform } from "@/game/platform";
+import { levels, thresholds } from "@/lib/levels";
 
 export const MOODS = [
   "😴 Sleepy",
   "🛋️ Lazy",
+  "🚶 Easy",
   "🏃 Active",
   "🧑‍💻 Busy",
+  "🔥 Intense",
   "🤩 Crazy",
 ] as const;
 const LEVEL = [
@@ -15,7 +18,11 @@ const LEVEL = [
   "bg-level-2",
   "bg-level-3",
   "bg-level-4",
+  "bg-level-5",
+  "bg-level-6",
 ] as const;
+const dayLevels = levels(github.counts);
+const legend = thresholds(github.counts);
 const DAY = 86_400_000;
 const total = github.totalContributions.toLocaleString("en");
 
@@ -27,7 +34,7 @@ function weeks() {
   const days: (Day | null)[] = github.counts.map((count, index) => ({
     date: new Date(start + index * DAY).toISOString().slice(0, 10),
     count,
-    level: github.levels[index] ?? 0,
+    level: dayLevels[index] ?? 0,
   }));
   const padded = [
     ...Array<null>((new Date(start).getUTCDay() + 6) % 7).fill(null),
@@ -99,12 +106,25 @@ export function Contributions() {
       </div>
       <figcaption class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>{total} contributions in the last year</span>
-        <span class="flex items-center gap-1" aria-hidden="true">
+        {/* Log scale: each swatch says the fewest contributions it stands for. */}
+        <span class="flex items-center gap-1">
           Less
           <For each={LEVEL}>
-            {(bg) => <span class={`size-2.5 rounded-[2px] ${bg}`} />}
+            {(bg, level) => (
+              <span
+                title={level() ? `${legend[level()]}+` : "None"}
+                class={`size-2.5 rounded-[2px] ${bg}`}
+              />
+            )}
           </For>
           More
+          <span class="sr-only">
+            , on a log scale:{" "}
+            {legend
+              .slice(1)
+              .map((min) => `${min}+`)
+              .join(", ")}
+          </span>
         </span>
       </figcaption>
     </figure>
