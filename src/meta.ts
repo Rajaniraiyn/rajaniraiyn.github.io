@@ -5,8 +5,8 @@ export const alternateNames = ["Raj", "Rajaniraiyn", "Raj Rajagiri"];
 export const handle = "@rajaniraiyn";
 export const email = "rajaniraiyn@gmail.com";
 export const jobTitle = "Software Engineer";
-export const title =
-  "Raj (Rajaniraiyn Rajagiri) · Client Systems, Browsers, Runtimes & Agent Harnesses";
+// Just the name: the description says what I do, and a tagline in the title reads like an ad.
+export const title = "Raj (Rajaniraiyn Rajagiri)";
 
 // The same person elsewhere: `sameAs` in the JSON-LD, the `rel="me"` links, llms.txt.
 export const profiles = [

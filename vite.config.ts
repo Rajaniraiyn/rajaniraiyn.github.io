@@ -175,13 +175,8 @@ function openGraphImages(): PrerenderIntegration {
     async teardown({ pages, emitFile }) {
       await Promise.all(
         pages.filter(indexable).map(async (page) => {
-          // Home's title carries its tagline after " · ": the card shows it in place of the
-          // description, which repeats the name.
-          const [title = author, tagline] = decode(
-            meta(page.html, "og:title") ?? author,
-          ).split(" · ");
-          const description =
-            tagline ?? decode(meta(page.html, "og:description") ?? "");
+          const title = decode(meta(page.html, "og:title") ?? author);
+          const description = decode(meta(page.html, "og:description") ?? "");
           const url = `${homepage.host}${pagePath(page.path)}`;
           emitFile({
             filename: ogImagePath(page.path),

@@ -57,7 +57,8 @@ export async function ogImage(page: {
   url: string;
 }) {
   // Geist Mono advances 0.6em per glyph.
-  const titleSize = page.title.length > 28 ? 56 : 72;
+  // The largest size that keeps a short title on one line.
+  const titleSize = page.title.length * 72 * 0.6 <= WIDTH - PAD * 2 ? 72 : 56;
   const titleLines = wrap(
     page.title,
     Math.floor((WIDTH - PAD * 2) / (titleSize * 0.6)),
