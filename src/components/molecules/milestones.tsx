@@ -14,10 +14,7 @@ export function Milestones(props: { entries: readonly TimelineEntry[] }) {
               aria-hidden="true"
               class="mt-5 size-[0.6875rem] rounded-full border-2 border-background bg-foreground ring-1 ring-border"
             />
-            <article
-              {...platform("concrete")}
-              class="space-y-3 rounded-2xl border border-border bg-card p-4 corner-squircle"
-            >
+            <article {...platform("concrete")} class="space-y-3 surface p-4">
               <header class="flex flex-col gap-1 @md:flex-row @md:items-baseline @md:justify-between @md:gap-4">
                 <h3 class="text-sm font-semibold">{entry.title}</h3>
                 <p class="shrink-0 text-xs text-muted-foreground tabular-nums">

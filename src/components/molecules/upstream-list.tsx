@@ -7,7 +7,7 @@ export function UpstreamList(props: {
   items: readonly UpstreamContribution[];
 }) {
   return (
-    <ul class="flex flex-col gap-2.5">
+    <ul class="grid gap-3">
       <For each={props.items}>
         {(item) => (
           <li {...platform("plate")}>
@@ -15,7 +15,7 @@ export function UpstreamList(props: {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="group block rounded-2xl border border-border bg-card px-3.5 py-2.5 transition-colors corner-squircle hover:border-foreground/30 hover:bg-accent"
+              class="group block surface surface-link p-4 hover:bg-accent"
             >
               <span class="flex flex-wrap items-baseline justify-between gap-2">
                 <span class="text-sm font-semibold group-hover:underline">

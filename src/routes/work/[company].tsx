@@ -5,6 +5,7 @@ import { For } from "solid-js";
 import { Icon } from "@/components/atoms/icon";
 import { Logo } from "@/components/atoms/logo";
 import { PillLink } from "@/components/atoms/pill-link";
+import { Section } from "@/components/molecules/section";
 import { Milestones } from "@/components/molecules/milestones";
 import { COMPANIES, type Company, works } from "@/data/works";
 import { platform } from "@/game/platform";
@@ -68,13 +69,11 @@ export default function WorkPage() {
           },
         })}
       />
-      <div class="px-2">
-        <PillLink href={paths()} icon="arrow-left">
-          All work &amp; projects
-        </PillLink>
-      </div>
+      <PillLink href={paths()} icon="arrow-left">
+        All work &amp; projects
+      </PillLink>
 
-      <header class="space-y-4 px-2">
+      <header class="space-y-4">
         <div class="flex items-center gap-4">
           <span style={{ "view-transition-name": `work-${params.company}` }}>
             <Logo
@@ -86,12 +85,12 @@ export default function WorkPage() {
           </span>
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h2
+              <h1
                 {...platform("wood")}
                 class="font-pixel text-2xl font-bold uppercase"
               >
                 {work().company}
-              </h2>
+              </h1>
               <a
                 href={work().companyUrl}
                 target="_blank"
@@ -114,15 +113,19 @@ export default function WorkPage() {
         </p>
       </header>
 
-      <dl class="grid grid-cols-2 gap-3 px-2 @xl:grid-cols-4">
+      {/* Each stat spans two rows of a shared subgrid, so every value sits on one line and every
+          caption starts on the next, whatever their lengths. */}
+      <dl class="grid grid-cols-2 gap-3 @xl:grid-cols-4">
         <For each={work().highlights}>
           {(stat) => (
             <div
               {...platform("plate")}
-              class="flex flex-col-reverse gap-1 rounded-2xl border border-border bg-card p-3 corner-squircle"
+              class="row-span-2 grid grid-rows-subgrid gap-1 surface p-4"
             >
-              <dt class="text-xs text-muted-foreground">{stat.label}</dt>
-              <dd class="font-pixel text-xl font-bold tabular-nums">
+              <dt class="text-xs leading-snug text-muted-foreground">
+                {stat.label}
+              </dt>
+              <dd class="order-first font-pixel text-xl leading-none font-bold tabular-nums">
                 {stat.value}
               </dd>
             </div>
@@ -130,16 +133,9 @@ export default function WorkPage() {
         </For>
       </dl>
 
-      <section aria-labelledby="milestones" class="space-y-4 px-2">
-        <h2
-          id="milestones"
-          {...platform("wood")}
-          class="w-fit font-pixel text-2xl font-bold uppercase"
-        >
-          Milestones
-        </h2>
+      <Section id="milestones" title="Milestones">
         <Milestones entries={work().timeline} />
-      </section>
+      </Section>
     </main>
   );
 }

@@ -39,7 +39,7 @@ export default function WallOfPapers() {
 
   return (
     <main class="@container space-y-6 px-2">
-      <div class="flex flex-wrap items-end justify-between gap-3 px-2">
+      <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="space-y-1">
           <h2 class="font-pixel text-2xl font-bold uppercase">Backdrops</h2>
           <p class="text-xs text-muted-foreground">
@@ -50,7 +50,7 @@ export default function WallOfPapers() {
           Home
         </PillLink>
       </div>
-      <ul class="columns-1 gap-3 px-2 @md:columns-2 @2xl:columns-3">
+      <ul class="columns-1 gap-3 @md:columns-2 @2xl:columns-3">
         <For each={wallpapers}>
           {(wallpaper, position) => (
             <li class="mb-3 break-inside-avoid">

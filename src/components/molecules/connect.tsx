@@ -18,7 +18,7 @@ export function Connect(props: {
 }) {
   return (
     <div class="space-y-4">
-      <ul class="grid gap-x-6 rounded-xl border border-border bg-card px-3 py-1.5 shadow-xs @2xl:grid-cols-2 @2xl:px-6 @2xl:py-3">
+      <ul class="grid gap-x-4 surface p-2 @2xl:grid-cols-2">
         <For each={props.links}>
           {(link) => (
             <li class="border-b border-dashed border-border last:border-b-0 @2xl:nth-last-2:odd:border-b-0">

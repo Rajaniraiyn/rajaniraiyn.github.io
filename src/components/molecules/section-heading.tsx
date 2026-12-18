@@ -11,7 +11,7 @@ export function SectionHeading(props: {
   more?: { href: Href; label: string } | undefined;
 }) {
   return (
-    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 px-2">
+    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
       <div class="space-y-1">
         <h2
           id={props.id}

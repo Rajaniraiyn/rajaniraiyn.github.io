@@ -128,7 +128,7 @@
     text-wrap: pretty;
   }
 
-  :where(p, ul, ol, figure, blockquote) {
+  :where(p, ul, ol, dl, dd, figure, blockquote) {
     margin: 0;
   }
 
@@ -219,4 +219,13 @@
   @supports (corner-shape: squircle) {
     corner-shape: squircle;
   }
+}
+
+/* The one card surface every list uses, and its hover state when the whole card is a link. */
+@utility surface {
+  @apply rounded-2xl border border-border bg-card corner-squircle;
+}
+
+@utility surface-link {
+  @apply transition-colors hover:border-foreground/30 hover:bg-accent;
 }

@@ -7,7 +7,7 @@ export function About() {
   return (
     <section
       aria-label="About"
-      class="space-y-3 px-2 text-sm leading-relaxed text-pretty @lg:text-base"
+      class="space-y-3 text-sm leading-relaxed text-pretty @lg:text-base"
     >
       <For each={about}>
         {(paragraph, index) => (

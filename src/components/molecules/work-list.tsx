@@ -15,12 +15,12 @@ export function WorkList(props: {
   href: (company: Company) => Href;
 }) {
   return (
-    <ul class="flex flex-col gap-4 @md:px-5">
+    <ul class="grid gap-3">
       <For each={props.works}>
         {([company, work]) => (
           <li
             {...platform("concrete")}
-            class="group relative flex gap-3 rounded-3xl border border-border bg-card p-3.5 transition-colors corner-squircle hover:border-foreground/30 hover:bg-accent has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring"
+            class="group relative flex gap-3 surface surface-link p-4 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-ring"
           >
             <span style={{ "view-transition-name": `work-${company}` }}>
               <Logo sources={work.logo} name={work.company} size="sm" />
@@ -30,7 +30,7 @@ export function WorkList(props: {
                 <h3 class="flex flex-wrap items-baseline gap-x-1.5 text-base leading-snug font-semibold">
                   <a
                     href={props.href(company)}
-                    class="whitespace-nowrap outline-none after:absolute after:inset-0 after:rounded-3xl"
+                    class="whitespace-nowrap outline-none after:absolute after:inset-0 after:rounded-2xl"
                   >
                     {work.title}
                   </a>
@@ -64,7 +64,7 @@ export function WorkList(props: {
               </p>
               <span
                 aria-hidden="true"
-                class="inline-flex items-center gap-0.5 pt-0.5 text-[11px] font-medium text-foreground/80 group-hover:text-foreground"
+                class="inline-flex items-center gap-0.5 pt-0.5 text-xs font-medium text-foreground/80 group-hover:text-foreground"
               >
                 View milestones
                 <Icon

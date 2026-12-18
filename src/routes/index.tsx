@@ -8,7 +8,7 @@ import { Connect } from "@/components/molecules/connect";
 import { Contributions } from "@/components/molecules/contributions";
 import { LabGrid } from "@/components/molecules/lab-grid";
 import { ProjectAccordion } from "@/components/molecules/project-accordion";
-import { SectionHeading } from "@/components/molecules/section-heading";
+import { Section } from "@/components/molecules/section";
 import { StackIcons } from "@/components/molecules/stack-icons";
 import { UpstreamList } from "@/components/molecules/upstream-list";
 import { WorkList } from "@/components/molecules/work-list";
@@ -39,32 +39,29 @@ export const route = {
 };
 
 // Home shows the curated top of each list; /open-source has everything.
-const HOME_PROJECTS = 5;
+const HOME_PROJECTS = 4;
 const HOME_LAB = 4;
 const workEntries = COMPANIES.map(
   (company) => [company, works[company]] as const,
 );
 
-function Section(props: {
+/** A home section from `sections`: its heading, one-liner and optional "more" link. */
+function HomeSection(props: {
   id: keyof typeof sections;
   more?: { href: string; label: string };
   children: JSX.Element;
 }) {
-  const section = () => sections[props.id];
+  const section = () =>
+    sections[props.id] as { title: string; description?: string };
   return (
-    <section aria-labelledby={props.id} class="space-y-4">
-      <SectionHeading
-        id={props.id}
-        title={section().title}
-        description={
-          "description" in section()
-            ? (section() as { description: string }).description
-            : undefined
-        }
-        more={props.more}
-      />
-      <div class="@md:px-5">{props.children}</div>
-    </section>
+    <Section
+      id={props.id}
+      title={section().title}
+      description={section().description}
+      more={props.more}
+    >
+      {props.children}
+    </Section>
   );
 }
 
@@ -73,7 +70,7 @@ export default function Home() {
   const hydrated = createHydrated();
   const openSource = (anchor: string) => `${paths["open-source"]()}#${anchor}`;
   return (
-    <main class="@container space-y-10 px-2">
+    <main class="@container space-y-12 px-2">
       <script
         type="application/ld+json"
         innerHTML={jsonLd({
@@ -84,13 +81,13 @@ export default function Home() {
         })}
       />
       <About />
-      <Section id="work">
+      <HomeSection id="work">
         <WorkList
           works={workEntries}
           href={(company) => paths.work(company)()}
         />
-      </Section>
-      <Section
+      </HomeSection>
+      <HomeSection
         id="projects"
         more={{ href: openSource("projects"), label: "All projects" }}
       >
@@ -98,20 +95,20 @@ export default function Home() {
           projects={projects.slice(0, HOME_PROJECTS)}
           label={sections.projects.title}
         />
-      </Section>
-      <Section
+      </HomeSection>
+      <HomeSection
         id="lab"
         more={{ href: openSource("lab"), label: "All experiments" }}
       >
         <LabGrid items={explorations.slice(0, HOME_LAB)} />
-      </Section>
-      <Section
+      </HomeSection>
+      <HomeSection
         id="upstream"
         more={{ href: openSource("upstream"), label: "All contributions" }}
       >
         <UpstreamList items={upstreamContributions} />
-      </Section>
-      <section aria-label="GitHub contributions" class="px-2 @md:px-7">
+      </HomeSection>
+      <section aria-label="GitHub contributions">
         <NoHydration>
           <Contributions />
         </NoHydration>
@@ -119,22 +116,19 @@ export default function Home() {
           <ContributionsTooltip for="contributions" />
         </WhenVisible>
       </section>
-      <Section id="stack">
+      <HomeSection id="stack">
         <WhenVisible fallback={<StackIcons items={stack} />}>
           <StackGrid items={stack} />
         </WhenVisible>
-      </Section>
-      <section aria-labelledby="connect" class="space-y-4">
-        <SectionHeading id="connect" title={sections.connect.title} />
-        <p class="px-2 text-sm text-muted-foreground">
+      </HomeSection>
+      <HomeSection id="connect">
+        <p class="text-sm text-muted-foreground">
           I’m <strong class="font-medium text-foreground">{site.handle}</strong>{" "}
           everywhere. Get in touch about systems, browser, runtime, or product
           work.
         </p>
-        <div class="@md:px-5">
-          <Connect links={socials} email={site.email} />
-        </div>
-      </section>
+        <Connect links={socials} email={site.email} />
+      </HomeSection>
       <Show when={hydrated() && search.game === "true"}>
         <Game />
       </Show>

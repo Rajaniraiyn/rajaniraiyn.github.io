@@ -13,14 +13,18 @@ import { Badge } from "../atoms/badge";
 import { Icon } from "../atoms/icon";
 
 const iconLink =
-  "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+  "-my-1.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
 
 const period = (project: Project) =>
   project.startDate.slice(0, 7) === project.endDate.slice(0, 7)
     ? formatDate(project.startDate)
     : `${formatDate(project.startDate)} – ${formatDate(project.endDate)}`;
 
-/** Shipped projects as cards that open to their details. Panels stay findable with Find in page. */
+/**
+ * Shipped projects as an even grid of equal-height cards: name, stack, dates and the one-line
+ * description. Opening a card spans it across the grid and reveals the details; dense flow keeps
+ * the other cards packed around it. Panels stay findable with Find in page.
+ */
 export function ProjectAccordion(props: {
   projects: readonly Project[];
   label: string;
@@ -29,31 +33,31 @@ export function ProjectAccordion(props: {
     <Accordion
       hiddenUntilFound
       aria-label={props.label}
-      class="flex w-full max-w-none flex-col gap-3"
+      class="grid w-full max-w-none grid-flow-row-dense gap-3 @xl:grid-cols-2"
     >
       <For each={props.projects}>
         {(project) => (
           <AccordionItem
             value={project.name}
             {...platform("wood")}
-            class="w-full rounded-2xl border border-border bg-card px-3 py-2 corner-squircle"
+            class="flex flex-col gap-2 surface p-4 data-open:col-span-full"
           >
-            <AccordionHeader class="flex items-center gap-1">
-              <AccordionTrigger class="group flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
-                <span class="min-w-0 pr-2">
-                  <span class="flex flex-wrap items-center gap-2">
-                    <span class="text-base font-semibold">{project.name}</span>
+            <AccordionHeader class="flex items-start gap-1">
+              <AccordionTrigger class="group flex min-w-0 flex-1 cursor-pointer items-start justify-between gap-3 text-left">
+                <span class="min-w-0 space-y-1">
+                  <span class="block text-sm font-semibold">
+                    {project.name}
+                  </span>
+                  <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground tabular-nums">
                     <Show when={project.badge}>
                       {(badge) => <Badge>{badge()}</Badge>}
                     </Show>
-                  </span>
-                  <span class="mt-0.5 block text-xs text-muted-foreground tabular-nums">
                     {period(project)}
                   </span>
                 </span>
                 <Icon
                   name="chevron-down"
-                  class="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-open:rotate-180"
+                  class="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-data-open:rotate-180"
                 />
               </AccordionTrigger>
               <a
@@ -75,15 +79,13 @@ export function ProjectAccordion(props: {
                 <Icon name="external-link" class="size-4" />
               </a>
             </AccordionHeader>
+            <p class="text-xs leading-relaxed text-pretty text-muted-foreground">
+              {project.description}
+            </p>
             <AccordionPanel class="h-(--accordion-panel-height) overflow-hidden text-xs leading-relaxed text-muted-foreground transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
-              <div class="space-y-2 pt-2 pb-1">
-                <p class="text-sm text-foreground/90">{project.description}</p>
-                <ul class="list-disc space-y-1 pl-4">
-                  <For each={project.details}>
-                    {(point) => <li>{point}</li>}
-                  </For>
-                </ul>
-              </div>
+              <ul class="list-disc space-y-1 pt-1 pl-4">
+                <For each={project.details}>{(point) => <li>{point}</li>}</For>
+              </ul>
             </AccordionPanel>
           </AccordionItem>
         )}
