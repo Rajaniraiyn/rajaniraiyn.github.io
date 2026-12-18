@@ -10,7 +10,7 @@ import { LabGrid } from "@/components/molecules/lab-grid";
 import { ProjectAccordion } from "@/components/molecules/project-accordion";
 import { Section } from "@/components/molecules/section";
 import { StackIcons } from "@/components/molecules/stack-icons";
-import { UpstreamExplorer as StaticUpstream } from "@/components/molecules/upstream-explorer";
+import { UpstreamMap as StaticUpstream } from "@/components/molecules/upstream-map";
 import { WorkList } from "@/components/molecules/work-list";
 import { socials } from "@/data/connect";
 import { explorations, projects } from "@/data/projects";
@@ -32,15 +32,14 @@ const ContributionsTooltip = lazy(
     export: "ContributionsTooltip",
   },
 );
-// The upstream treemap's first paint, rendered on the server only. The ternary sits at module
+// The upstream map's first paint, rendered on the server only. The ternary sits at module
 // level, where the client build folds it away and drops the import; inside JSX the compiler
 // would wrap it in a memo and keep the whole explorer in the entry.
 const UPSTREAM_PRERENDER = "upstream-prerender";
 const PrerenderedUpstream = import.meta.env.SSR ? StaticUpstream : () => null;
-const UpstreamExplorer = lazy(
-  () => import("@/components/molecules/upstream-explorer"),
-  { export: "UpstreamExplorer" },
-);
+const UpstreamMap = lazy(() => import("@/components/molecules/upstream-map"), {
+  export: "UpstreamMap",
+});
 const Game = lazy(() => import("@/game/overlay"), { export: "GameOverlay" });
 
 export const route = {
@@ -115,14 +114,14 @@ export default function Home() {
         id="upstream"
         more={{ href: openSource("upstream"), label: "See all contributions" }}
       >
-        {/* Prerendered in its default state; the live treemap replaces it near the viewport. */}
+        {/* Prerendered in its default state; the live map replaces it near the viewport. */}
         <div id={UPSTREAM_PRERENDER}>
           <NoHydration>
             <PrerenderedUpstream />
           </NoHydration>
         </div>
         <WhenVisible>
-          <UpstreamExplorer live replaces={UPSTREAM_PRERENDER} />
+          <UpstreamMap live replaces={UPSTREAM_PRERENDER} />
         </WhenVisible>
       </HomeSection>
       <section aria-label="GitHub contributions">
