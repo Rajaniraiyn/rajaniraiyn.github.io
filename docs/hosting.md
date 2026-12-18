@@ -1,7 +1,7 @@
 # Hosting: GitHub Pages + Cloudflare, with project subdomains
 
 Notes on moving projects from `rajaniraiyn.dev/<repo>/` to `<name>.rajaniraiyn.dev` with real path routes.
-Nothing here has been applied; DNS and repo settings are unchanged.
+Applied on 2026-12-19 for windows11 (windows.), actuate, CefSwift (cefswift.), unffi, react-alien-signals and svelte-sound. GitHub itself 301s the old `rajaniraiyn.dev/<repo>/` and `rajaniraiyn.github.io/<repo>/` paths (deep paths included) to the subdomain, so no Cloudflare redirect rule was needed.
 
 ## Current setup (checked read-only on 2026-12-19)
 

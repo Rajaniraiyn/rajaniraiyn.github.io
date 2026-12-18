@@ -17,9 +17,9 @@
       "stars": 109,
       "language": "HTML",
       "archived": false,
-      "updated": "2023-05-07",
+      "updated": "2026-12-18",
       "url": "https://github.com/Rajaniraiyn/windows11",
-      "homepage": "https://dub.sh/raja-proj-win11"
+      "homepage": "https://windows.rajaniraiyn.dev/"
     },
     {
       "name": "awesome-electron-browsers",
@@ -37,9 +37,9 @@
       "stars": 71,
       "language": "TypeScript",
       "archived": false,
-      "updated": "2026-08-17",
+      "updated": "2026-12-18",
       "url": "https://github.com/Rajaniraiyn/react-alien-signals",
-      "homepage": "https://rajaniraiyn.github.io/react-alien-signals/"
+      "homepage": "https://react-alien-signals.rajaniraiyn.dev/"
     },
     {
       "name": "svelte-sound",
@@ -47,9 +47,9 @@
       "stars": 64,
       "language": "TypeScript",
       "archived": false,
-      "updated": "2026-12-05",
+      "updated": "2026-12-18",
       "url": "https://github.com/Rajaniraiyn/svelte-sound",
-      "homepage": "http://rajaniraiyn.dev/svelte-sound/"
+      "homepage": "https://svelte-sound.rajaniraiyn.dev/"
     },
     {
       "name": "CefSwift",
@@ -57,9 +57,9 @@
       "stars": 25,
       "language": "Swift",
       "archived": false,
-      "updated": "2026-12-11",
+      "updated": "2026-12-18",
       "url": "https://github.com/Rajaniraiyn/CefSwift",
-      "homepage": "https://rajaniraiyn.dev/CefSwift/"
+      "homepage": "https://cefswift.rajaniraiyn.dev/"
     },
     {
       "name": "raj-browser",
@@ -212,6 +212,26 @@
       "homepage": null
     },
     {
+      "name": "unffi",
+      "description": "Universal FFI layer for using native libraries",
+      "stars": 1,
+      "language": "TypeScript",
+      "archived": false,
+      "updated": "2026-12-18",
+      "url": "https://github.com/Rajaniraiyn/unffi",
+      "homepage": "https://unffi.rajaniraiyn.dev/"
+    },
+    {
+      "name": "actuate",
+      "description": "Give agents native control of apps, windows, and desktops. Composable Rust UI automation with CLI and persistent sessions. SDKs, MCP, and agent plugins planned.",
+      "stars": 1,
+      "language": "Rust",
+      "archived": false,
+      "updated": "2026-12-18",
+      "url": "https://github.com/Rajaniraiyn/actuate",
+      "homepage": "https://actuate.rajaniraiyn.dev/"
+    },
+    {
       "name": "gdp-rs",
       "description": "Ghosts of Departed Proofs for Rust: no_std scoped brands, private evidence, capabilities, Cargo checks, and an agent skill",
       "stars": 1,
@@ -220,26 +240,6 @@
       "updated": "2026-12-14",
       "url": "https://github.com/Rajaniraiyn/gdp-rs",
       "homepage": null
-    },
-    {
-      "name": "unffi",
-      "description": "Universal FFI layer for using native libraries",
-      "stars": 1,
-      "language": "TypeScript",
-      "archived": false,
-      "updated": "2026-11-29",
-      "url": "https://github.com/Rajaniraiyn/unffi",
-      "homepage": "http://rajaniraiyn.dev/unffi/"
-    },
-    {
-      "name": "actuate",
-      "description": "Give agents native control of apps, windows, and desktops. Composable Rust UI automation with CLI and persistent sessions. SDKs, MCP, and agent plugins planned.",
-      "stars": 1,
-      "language": "Rust",
-      "archived": false,
-      "updated": "2026-09-16",
-      "url": "https://github.com/Rajaniraiyn/actuate",
-      "homepage": "https://rajaniraiyn.dev/actuate/"
     },
     {
       "name": "omarchy-startup-manager",

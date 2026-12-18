@@ -20,7 +20,7 @@ export const projects: Project[] = [
   {
     name: "CefSwift",
     github: "https://github.com/Rajaniraiyn/CefSwift",
-    website: "https://rajaniraiyn.dev/CefSwift/",
+    website: "https://cefswift.rajaniraiyn.dev/",
     badge: "Swift 6 · CEF 158",
     startDate: "2026-06-01",
     endDate: "Present",
@@ -119,7 +119,7 @@ export const projects: Project[] = [
   {
     name: "Windows 11 in the Browser",
     github: "https://github.com/Rajaniraiyn/windows11",
-    website: "https://rajaniraiyn.dev/windows11/",
+    website: "https://windows.rajaniraiyn.dev/",
     badge: "Vanilla Web · 109★ · 52 forks",
     startDate: "2021-07-01",
     endDate: "2023-05-01",
