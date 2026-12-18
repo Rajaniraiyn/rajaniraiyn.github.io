@@ -1,14 +1,20 @@
+import { type TooltipController, TooltipTrigger } from "@ui-sdk/solid/tooltip";
 import { For, Show } from "solid-js";
 import type { Pull } from "@/data/upstream";
 import { platform } from "@/game/platform";
-import { type TooltipController, TooltipTrigger } from "@ui-sdk/solid/tooltip";
-import { formatValue, type Layout, type Metric } from "@/lib/treemap";
+import {
+  formatValue,
+  type Metric,
+  type Region,
+  type Size,
+  type Tile,
+} from "@/lib/treemap";
+
+/** A laid-out view of the map: tiles, plus labelled regions (the employer column). */
+export type TreemapView = { size: Size; tiles: Tile[]; regions: Region[] };
 
 const percent = (value: number, total: number) => `${(value / total) * 100}%`;
-const place = (
-  box: { x: number; y: number; width: number; height: number },
-  size: { width: number; height: number },
-) => ({
+const place = (box: Omit<Region, "label">, size: Size) => ({
   left: percent(box.x, size.width),
   top: percent(box.y, size.height),
   width: percent(box.width, size.width),
@@ -16,124 +22,136 @@ const place = (
 });
 
 /**
- * One treemap layout drawn in HTML: a rect per repo (labelled when it fits) and a rect per PR,
- * positioned in percentages so the box scales with its container. Repos and PRs are keyed by
- * identity, so when the metric changes the same elements move and resize (a CSS transition);
- * PRs missing from the layout (an excluded repo) collapse out of sight. With a tooltip
- * controller each PR is a link and a tooltip trigger, with one tab stop for the whole map (arrow
- * keys move between PRs); without one it is a plain, inert rect for the prerendered page.
+ * One layout drawn in HTML, positioned in percentages so it scales with its container. Tiles keep
+ * their element across metric changes (keyed by repo or PR), so a CSS transition moves them.
+ * Live, a repo tile is a button that zooms in and a PR tile a link, both ui-sdk tooltip triggers,
+ * with one tab stop for the whole map (arrow keys move, Escape zooms out). Static, tiles are inert.
  */
-export function TreemapBoxes(props: {
-  layout: Layout;
-  pulls: readonly Pull[];
+export function TreemapTiles(props: {
+  view: TreemapView;
   metric: Metric;
-  tooltip?: TooltipController<Pull> | undefined;
+  tooltip?: TooltipController<Tile> | undefined;
+  onZoom?: ((key: string) => void) | undefined;
+  onBack?: (() => void) | undefined;
   class: string;
 }) {
-  const size = () => props.layout.size;
-  const repos = () => [...new Set(props.pulls.map((pull) => pull.repo))];
-  // Labels need room: about 110×30 px of the virtual box, which is never drawn much smaller.
-  const fits = (box: { width: number; height: number }) =>
-    box.width >= 110 && box.height >= 30;
-  const hidden = {
-    left: "0",
-    top: "0",
-    width: "0",
-    height: "0",
-    visibility: "hidden",
-  };
+  const size = () => props.view.size;
+  const keys = () => props.view.tiles.map((tile) => tile.key);
+  const tile = (key: string) =>
+    props.view.tiles.find((entry) => entry.key === key);
   return (
     <div
       class={["relative", props.class]}
-      onKeyDown={rove}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && props.onBack) {
+          event.preventDefault();
+          props.onBack();
+        } else rove(event);
+      }}
       onFocusIn={claimTabStop}
     >
-      <For each={repos()}>
-        {(name) => {
-          const box = () =>
-            props.layout.repos.find((repo) => repo.repo === name);
-          return (
-            <Show when={box()}>
-              {(repo) => (
-                <div
-                  class={[
-                    "pointer-events-none absolute rounded-md border transition-[left,top,width,height] duration-500 ease-out motion-reduce:transition-none",
-                    repo().employer ? "border-employer" : "border-border",
-                  ]}
-                  style={place(repo(), size())}
-                >
-                  <Show when={fits(repo())}>
-                    <span class="absolute top-1 left-1.5 z-10 flex max-w-[calc(100%-0.75rem)] items-center gap-1.5 rounded-sm bg-background/80 px-1 text-[0.625rem] leading-4 backdrop-blur-sm">
-                      <span class="truncate font-semibold">{repo().repo}</span>
-                      <Show when={repo().employer}>
-                        {(employer) => (
-                          <span class="shrink-0 rounded-sm bg-employer px-1">
-                            {employer()}
-                          </span>
-                        )}
-                      </Show>
-                      <span class="shrink-0 text-muted-foreground tabular-nums">
-                        {formatValue(repo().value, props.metric)}
-                      </span>
-                    </span>
-                  </Show>
-                </div>
-              )}
-            </Show>
-          );
-        }}
+      <For each={props.view.regions}>
+        {(region) => (
+          <div
+            class="pointer-events-none absolute -m-1 rounded-lg bg-employer/40"
+            style={place(region, size())}
+          >
+            <span class="absolute -top-0.5 right-1.5 -translate-y-full text-[0.625rem] text-muted-foreground">
+              {region.label}
+            </span>
+          </div>
+        )}
       </For>
-      <For each={props.pulls}>
-        {(pull, index) => {
-          const style = () => {
-            const box = props.layout.pulls.get(pull);
-            return box ? place(box, size()) : hidden;
-          };
-          const className = [
-            "absolute overflow-hidden rounded-[3px] transition-[left,top,width,height,background-color] duration-500 ease-out motion-reduce:transition-none focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-ring",
-            pull.employer
-              ? "bg-employer hover:bg-employer/60"
-              : "bg-foreground/10 hover:bg-foreground/25",
-          ].join(" ");
-          return (
-            <Show
-              when={props.tooltip}
-              fallback={<span class={className} style={style()} />}
-            >
-              {(tooltip) => (
-                <TooltipTrigger
-                  controller={tooltip()}
-                  payload={pull}
-                  data-leaf=""
-                  aria-label={`${pull.repo}: ${pull.title}`}
-                  tabindex={index() === 0 ? 0 : -1}
-                  render={(part) => (
-                    <a
-                      {...part}
-                      href={pull.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    />
+      <For each={keys()}>
+        {(key, index) => (
+          <Show when={tile(key)}>
+            {(current) => {
+              const className = () =>
+                [
+                  "absolute flex flex-col items-start justify-start overflow-hidden rounded-md border p-1.5 text-left transition-[left,top,width,height,background-color] duration-500 ease-out motion-reduce:transition-none focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-ring",
+                  current().employer
+                    ? "border-employer bg-employer hover:bg-employer/60"
+                    : "border-border bg-foreground/8 hover:bg-foreground/16",
+                ].join(" ");
+              const label = (
+                <TileLabel tile={current()} metric={props.metric} />
+              );
+              return (
+                <Show
+                  when={props.tooltip}
+                  fallback={
+                    <div class={className()} style={place(current(), size())}>
+                      {label}
+                    </div>
+                  }
+                >
+                  {(tooltip) => (
+                    <TooltipTrigger
+                      controller={tooltip()}
+                      payload={current()}
+                      data-tile={key}
+                      tabindex={index() === 0 ? 0 : -1}
+                      aria-label={
+                        current().pull
+                          ? `${current().pull!.repo}: ${current().label}`
+                          : `${current().label}, ${formatValue(current().value, props.metric)}. Zoom in`
+                      }
+                      render={(part) =>
+                        current().pull ? (
+                          <a
+                            {...part}
+                            href={current().pull!.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          />
+                        ) : (
+                          <button
+                            {...part}
+                            type="button"
+                            onClick={() => props.onZoom?.(key)}
+                          />
+                        )
+                      }
+                      class={`${className()} h-auto cursor-pointer gap-0 font-normal whitespace-normal`}
+                      style={place(current(), size())}
+                    >
+                      {label}
+                    </TooltipTrigger>
                   )}
-                  class={`${className} h-auto border-0 p-0`}
-                  style={style()}
-                />
-              )}
-            </Show>
-          );
-        }}
+                </Show>
+              );
+            }}
+          </Show>
+        )}
       </For>
     </div>
   );
 }
 
-// One tab stop for the whole map: the PR focused last keeps it, arrows and Home/End move it.
+/** The tile's name and raw value, shown only as far as the tile has room (container units). */
+function TileLabel(props: { tile: Tile; metric: Metric }) {
+  return (
+    <span class="pointer-events-none flex min-h-0 min-w-0 flex-col text-[0.625rem] leading-tight">
+      <span class={["font-semibold break-words", "line-clamp-2"]}>
+        {props.tile.label}
+      </span>
+      {/* "1 PR" on every PR tile says nothing. */}
+      <Show when={!props.tile.pull || props.metric !== "pulls"}>
+        <span class="truncate text-muted-foreground tabular-nums">
+          {formatValue(props.tile.value, props.metric)}
+        </span>
+      </Show>
+    </span>
+  );
+}
+
+// One tab stop for the whole map: the tile focused last keeps it; arrows, Home and End move it.
 function claimTabStop(event: FocusEvent) {
   const target = event.target as HTMLElement;
-  if (!target.hasAttribute("data-leaf")) return;
+  if (!target.hasAttribute("data-tile")) return;
   const root = event.currentTarget as HTMLElement;
-  for (const leaf of root.querySelectorAll<HTMLElement>("[data-leaf]"))
-    leaf.tabIndex = leaf === target ? 0 : -1;
+  for (const tile of root.querySelectorAll<HTMLElement>("[data-tile]"))
+    tile.tabIndex = tile === target ? 0 : -1;
 }
 
 function rove(event: KeyboardEvent) {
@@ -142,43 +160,44 @@ function rove(event: KeyboardEvent) {
   ];
   if (!step && event.key !== "Home" && event.key !== "End") return;
   const root = event.currentTarget as HTMLElement;
-  const leaves = [...root.querySelectorAll<HTMLElement>("[data-leaf]")].filter(
-    (leaf) => leaf.style.visibility !== "hidden",
-  );
-  const current = leaves.indexOf(document.activeElement as HTMLElement);
+  const tiles = [...root.querySelectorAll<HTMLElement>("[data-tile]")];
+  const current = tiles.indexOf(document.activeElement as HTMLElement);
   const next =
     event.key === "Home"
       ? 0
       : event.key === "End"
-        ? leaves.length - 1
-        : Math.min(Math.max(current + step!, 0), leaves.length - 1);
+        ? tiles.length - 1
+        : Math.min(Math.max(current + step!, 0), tiles.length - 1);
   event.preventDefault();
-  leaves[next]?.focus();
+  tiles[next]?.focus();
 }
 
-/** Wide box from the `@2xl` container size up (layouts from TALL and WIDE in lib/treemap), tall below it. */
+/** Wide from the `@2xl` container size up, tall below: two layouts, one shown by CSS. */
 export function TreemapFrame(props: {
-  wide: Layout;
-  tall: Layout;
-  pulls: readonly Pull[];
+  wide: TreemapView;
+  tall: TreemapView;
   metric: Metric;
-  tooltip?: TooltipController<Pull> | undefined;
+  tooltip?: TooltipController<Tile> | undefined;
+  onZoom?: ((key: string) => void) | undefined;
+  onBack?: (() => void) | undefined;
 }) {
   return (
-    <div {...platform("plate")} class="@container">
-      <TreemapBoxes
-        layout={props.tall}
-        pulls={props.pulls}
+    <div {...platform("plate")} class="@container pt-4">
+      <TreemapTiles
+        view={props.tall}
         metric={props.metric}
         tooltip={props.tooltip}
-        class="aspect-[390/560] @2xl:hidden"
+        onZoom={props.onZoom}
+        onBack={props.onBack}
+        class="aspect-[390/520] @2xl:hidden"
       />
-      <TreemapBoxes
-        layout={props.wide}
-        pulls={props.pulls}
+      <TreemapTiles
+        view={props.wide}
         metric={props.metric}
         tooltip={props.tooltip}
-        class="hidden aspect-[960/540] @2xl:block"
+        onZoom={props.onZoom}
+        onBack={props.onBack}
+        class="hidden aspect-[960/420] @2xl:block"
       />
     </div>
   );

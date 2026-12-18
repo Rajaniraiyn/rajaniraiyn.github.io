@@ -7,19 +7,35 @@ import {
 import { Switch, SwitchThumb } from "@ui-sdk/solid/switch";
 import { Toggle } from "@ui-sdk/solid/toggle";
 import { createTooltipController, Tooltip } from "@ui-sdk/solid/tooltip";
-import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import {
+  createMemo,
+  createSignal,
+  flush,
+  For,
+  onSettled,
+  Show,
+} from "solid-js";
 import { communityPulls, type Pull, pulls } from "@/data/upstream";
 import {
   formatValue,
-  layoutTreemap,
   METRICS,
   type Metric,
+  OTHER,
+  overview,
+  pullTiles,
+  SCALE_NOTE,
+  type Size,
   TALL,
+  type Tile,
   WIDE,
 } from "@/lib/treemap";
 import { Icon } from "../atoms/icon";
 import { TooltipCard } from "../atoms/tooltip-content";
-import { TreemapFrame, UpstreamTable } from "./upstream-treemap";
+import {
+  TreemapFrame,
+  type TreemapView,
+  UpstreamTable,
+} from "./upstream-treemap";
 
 const communityRepos = new Set(communityPulls.map((pull) => pull.repo)).size;
 const employerPulls = pulls.filter((pull) => pull.employer);
@@ -46,10 +62,53 @@ export function UpstreamExplorer(props: {
   const [metric, setMetric] = createSignal<Metric>("pulls");
   const [employer, setEmployer] = createSignal(true);
   const [list, setList] = createSignal(false);
+  // The repo (or "Other") zoomed into, showing one tile per PR.
+  const [zoom, setZoom] = createSignal<string | null>(null);
   const shown = createMemo(() => (employer() ? pulls : communityPulls));
-  const wide = createMemo(() => layoutTreemap(shown(), metric(), WIDE));
-  const tall = createMemo(() => layoutTreemap(shown(), metric(), TALL));
-  const tooltip = props.live ? createTooltipController<Pull>() : undefined;
+  const zoomed = createMemo(() => {
+    const key = zoom();
+    if (!key) return null;
+    if (key !== OTHER) return shown().filter((pull) => pull.repo === key);
+    const counts = Map.groupBy(shown(), (pull) => pull.repo);
+    return shown().filter(
+      (pull) => !pull.employer && counts.get(pull.repo)!.length === 1,
+    );
+  });
+  const view = (size: Size): TreemapView => {
+    const inside = zoomed();
+    return inside
+      ? { size, tiles: pullTiles(inside, metric(), size), regions: [] }
+      : { size, ...overview(shown(), metric(), size) };
+  };
+  const wide = createMemo(() => view(WIDE));
+  const tall = createMemo(() => view(TALL));
+  const tooltip = props.live ? createTooltipController<Tile>() : undefined;
+
+  // Zooming swaps the whole map, so it crossfades as a view transition where there is one.
+  const zoomTo = (key: string | null) => {
+    tooltip?.close();
+    const from = zoom();
+    const apply = () => {
+      setZoom(key);
+      flush();
+      // Zooming out returns focus to the repo it came from.
+      if (!key && from)
+        [
+          ...document.querySelectorAll<HTMLElement>(
+            `[data-tile="${CSS.escape(from)}"]`,
+          ),
+        ]
+          .find((tile) => tile.offsetParent)
+          ?.focus();
+    };
+    if (
+      "startViewTransition" in document &&
+      matchMedia("(prefers-reduced-motion: no-preference)").matches
+    )
+      document.startViewTransition(apply);
+    else apply();
+  };
+  const zoomLabel = () => (zoom() === OTHER ? "Other repos" : (zoom() ?? ""));
 
   return (
     <div class="space-y-3">
@@ -65,74 +124,78 @@ export function UpstreamExplorer(props: {
           ’s open-source bot, my day job.
         </Show>
       </p>
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
         <SegmentedControl<Metric>
           aria-label="Size by"
           value={metric()}
           onValueChange={(value) => value && setMetric(value)}
-          class="text-xs"
         >
           <SegmentedControlIndicator />
           <For each={Object.entries(METRICS) as [Metric, string][]}>
             {([value, label]) => (
-              <SegmentedControlItem value={value}>{label}</SegmentedControlItem>
+              <SegmentedControlItem value={value} class="px-2.5 text-xs">
+                {label}
+              </SegmentedControlItem>
             )}
           </For>
         </SegmentedControl>
-        <div class="flex items-center gap-4">
-          <Label class="flex items-center gap-2 text-xs text-muted-foreground">
-            <Switch checked={employer()} onCheckedChange={setEmployer}>
-              <SwitchThumb />
-            </Switch>
-            Include employer OSS
-          </Label>
-          <Toggle
-            pressed={list()}
-            onPressedChange={setList}
-            class="h-7 gap-1 px-2 text-xs"
+        <Label class="flex items-center gap-2 text-xs text-muted-foreground">
+          <Switch
+            checked={employer()}
+            onCheckedChange={(checked) => {
+              setEmployer(checked);
+              if (!checked && zoomed()?.some((pull) => pull.employer))
+                setZoom(null);
+            }}
           >
-            <Icon name={list() ? "layout-grid" : "list"} class="size-3.5" />
-            {list() ? "View as map" : "View as list"}
-          </Toggle>
-        </div>
+            <SwitchThumb />
+          </Switch>
+          Include employer OSS
+        </Label>
+        <Toggle
+          pressed={list()}
+          onPressedChange={setList}
+          class="ml-auto h-8 text-xs"
+        >
+          <Icon name={list() ? "layout-grid" : "list"} class="size-3.5" />
+          {list() ? "View as map" : "View as list"}
+        </Toggle>
       </div>
       <Show when={!list()} fallback={<UpstreamTable pulls={shown()} />}>
+        <div class="flex min-h-7 items-center justify-between gap-3 text-xs text-muted-foreground">
+          <Show
+            when={zoom()}
+            fallback={<span>Select a repo to see its PRs.</span>}
+          >
+            <button
+              type="button"
+              onClick={() => zoomTo(null)}
+              class="inline-flex items-center gap-1 hover:text-foreground"
+            >
+              <Icon name="arrow-left" class="size-3.5" />
+              All repos
+              <span class="text-foreground">/ {zoomLabel()}</span>
+            </button>
+          </Show>
+          <span>{SCALE_NOTE[metric()]}</span>
+        </div>
         <TreemapFrame
           wide={wide()}
           tall={tall()}
-          pulls={pulls}
           metric={metric()}
           tooltip={tooltip}
+          onZoom={(key) => zoomTo(key)}
+          onBack={zoom() ? () => zoomTo(null) : undefined}
         />
         <UpstreamTable pulls={shown()} class="sr-only" />
       </Show>
       <Show when={tooltip}>
         {(controller) => (
           <Tooltip controller={controller()} delay={0} closeDelay={0}>
-            <TooltipCard<Pull> side="top" class="pointer-events-none">
+            <TooltipCard<Tile> side="top" class="pointer-events-none">
               {(state) => (
                 <Show when={state.payload}>
-                  {(pull) => (
-                    <>
-                      <p class="flex items-center gap-1.5 font-semibold">
-                        {pull().repo}
-                        <Show when={pull().employer}>
-                          {(name) => (
-                            <span class="rounded-sm bg-employer px-1 font-normal">
-                              {name()}
-                            </span>
-                          )}
-                        </Show>
-                      </p>
-                      <p>{pull().title}</p>
-                      <p class="text-muted-foreground tabular-nums">
-                        +{number.format(pull().additions)} −
-                        {number.format(pull().deletions)} ·{" "}
-                        {formatValue(pull().commits, "commits")} · #
-                        {pull().number}
-                      </p>
-                    </>
-                  )}
+                  {(tile) => <TileDetails tile={tile()} />}
                 </Show>
               )}
             </TooltipCard>
@@ -140,5 +203,42 @@ export function UpstreamExplorer(props: {
         )}
       </Show>
     </div>
+  );
+}
+
+/** A tile's raw numbers: the PR itself, or a repo's totals. */
+function TileDetails(props: { tile: Tile }) {
+  const sum = (key: "additions" | "deletions" | "commits") =>
+    props.tile.pulls.reduce((total, pull: Pull) => total + pull[key], 0);
+  return (
+    <>
+      <p class="flex items-center gap-1.5 font-semibold">
+        {props.tile.pull ? props.tile.pull.repo : props.tile.label}
+        <Show when={props.tile.employer}>
+          {(name) => (
+            <span class="rounded-sm bg-employer px-1 font-normal">
+              {name()}
+            </span>
+          )}
+        </Show>
+      </p>
+      <Show when={props.tile.pull}>
+        {(pull) => (
+          <p>
+            {pull().title} #{pull().number}
+          </p>
+        )}
+      </Show>
+      <p class="text-muted-foreground tabular-nums">
+        <Show when={!props.tile.pull}>
+          {formatValue(props.tile.pulls.length, "pulls")} ·{" "}
+        </Show>
+        +{number.format(sum("additions"))} −{number.format(sum("deletions"))} ·{" "}
+        {formatValue(sum("commits"), "commits")}
+      </p>
+      <Show when={!props.tile.pull}>
+        <p class="text-muted-foreground">Select to see each PR.</p>
+      </Show>
+    </>
   );
 }
