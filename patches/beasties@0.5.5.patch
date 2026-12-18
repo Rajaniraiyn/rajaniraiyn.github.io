@@ -1,0 +1,72 @@
+diff --git a/dist/compiler.mjs b/dist/compiler.mjs
+index 378e428ac843cf823facb492c0a77b9653d83430..66f554b3a81661a13ef722ce4651dd9082484202 100644
+--- a/dist/compiler.mjs
++++ b/dist/compiler.mjs
+@@ -134,7 +134,9 @@ function parseDirective(text) {
+ const CRITTERS_DEPRECATION_WARNING = "Found deprecated \"critters:\" comment directives. Use the \"beasties:\" prefix instead, for example \"/* beasties:include start */\".";
+ //#endregion
+ //#region src/selectors.ts
+-const removePseudoClassesAndElementsPattern = /(?<!\\)::?[a-z-]+(?:\(.+\))?/gi;
++// Keep :is()/:where() (css-select evaluates them); strip other pseudos, balancing their parentheses.
++const removePseudoClassesAndElementsPattern = /(?<!\\)::?(?!(?:is|where)\()[a-z-]+(?:\((?:[^()]|\([^()]*\))*\))?/gi;
++const emptySelectorListPattern = /:(?:is|where)\(\s*\)/gi;
+ const implicitUniversalPattern = /([>+~])\s*(?!\1)([>+~])/g;
+ const emptyCombinatorPattern = /([>+~])\s*(?=\1|$)/g;
+ const removeTrailingCommasPattern = /\(\s*,|,\s*\)/g;
+@@ -151,7 +153,7 @@ function isAlwaysCriticalSelector(sel) {
+ * elements exist.
+ */
+ function normalizeCssSelector(sel) {
+-	return sel.replace(removePseudoClassesAndElementsPattern, "").replace(removeTrailingCommasPattern, (match) => match.includes("(") ? "(" : ")").replace(implicitUniversalPattern, "$1 * $2").replace(emptyCombinatorPattern, "$1 *").trim();
++	return sel.replace(removePseudoClassesAndElementsPattern, "").replace(removeTrailingCommasPattern, (match) => match.includes("(") ? "(" : ")").replace(emptySelectorListPattern, "").replace(implicitUniversalPattern, "$1 * $2").replace(emptyCombinatorPattern, "$1 *").trim() || "*";
+ }
+ //#endregion
+ //#region src/urls.ts
+diff --git a/dist/index.cjs b/dist/index.cjs
+index 2e3ffbda9497899e65371e7571559e25e72df433..f83fde575706601fc93bdb5d83fd044c07aea850 100644
+--- a/dist/index.cjs
++++ b/dist/index.cjs
+@@ -752,7 +752,9 @@ function isSafeMediaValue(media) {
+ }
+ //#endregion
+ //#region src/selectors.ts
+-const removePseudoClassesAndElementsPattern = /(?<!\\)::?[a-z-]+(?:\(.+\))?/gi;
++// Keep :is()/:where() (css-select evaluates them); strip other pseudos, balancing their parentheses.
++const removePseudoClassesAndElementsPattern = /(?<!\\)::?(?!(?:is|where)\()[a-z-]+(?:\((?:[^()]|\([^()]*\))*\))?/gi;
++const emptySelectorListPattern = /:(?:is|where)\(\s*\)/gi;
+ const implicitUniversalPattern = /([>+~])\s*(?!\1)([>+~])/g;
+ const emptyCombinatorPattern = /([>+~])\s*(?=\1|$)/g;
+ const removeTrailingCommasPattern = /\(\s*,|,\s*\)/g;
+@@ -777,7 +779,7 @@ function isAlwaysCriticalSelector(sel) {
+ * elements exist.
+ */
+ function normalizeCssSelector(sel) {
+-	return sel.replace(removePseudoClassesAndElementsPattern, "").replace(removeTrailingCommasPattern, (match) => match.includes("(") ? "(" : ")").replace(implicitUniversalPattern, "$1 * $2").replace(emptyCombinatorPattern, "$1 *").trim();
++	return sel.replace(removePseudoClassesAndElementsPattern, "").replace(removeTrailingCommasPattern, (match) => match.includes("(") ? "(" : ")").replace(emptySelectorListPattern, "").replace(implicitUniversalPattern, "$1 * $2").replace(emptyCombinatorPattern, "$1 *").trim() || "*";
+ }
+ //#endregion
+ //#region src/urls.ts
+diff --git a/dist/index.mjs b/dist/index.mjs
+index ae67599891b338600c7daf6d007a064eacaaf82d..0d432eb34f787ab2a074d3b6a4bb4b2405edfe7a 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -725,7 +725,9 @@ function isSafeMediaValue(media) {
+ }
+ //#endregion
+ //#region src/selectors.ts
+-const removePseudoClassesAndElementsPattern = /(?<!\\)::?[a-z-]+(?:\(.+\))?/gi;
++// Keep :is()/:where() (css-select evaluates them); strip other pseudos, balancing their parentheses.
++const removePseudoClassesAndElementsPattern = /(?<!\\)::?(?!(?:is|where)\()[a-z-]+(?:\((?:[^()]|\([^()]*\))*\))?/gi;
++const emptySelectorListPattern = /:(?:is|where)\(\s*\)/gi;
+ const implicitUniversalPattern = /([>+~])\s*(?!\1)([>+~])/g;
+ const emptyCombinatorPattern = /([>+~])\s*(?=\1|$)/g;
+ const removeTrailingCommasPattern = /\(\s*,|,\s*\)/g;
+@@ -750,7 +752,7 @@ function isAlwaysCriticalSelector(sel) {
+ * elements exist.
+ */
+ function normalizeCssSelector(sel) {
+-	return sel.replace(removePseudoClassesAndElementsPattern, "").replace(removeTrailingCommasPattern, (match) => match.includes("(") ? "(" : ")").replace(implicitUniversalPattern, "$1 * $2").replace(emptyCombinatorPattern, "$1 *").trim();
++	return sel.replace(removePseudoClassesAndElementsPattern, "").replace(removeTrailingCommasPattern, (match) => match.includes("(") ? "(" : ")").replace(emptySelectorListPattern, "").replace(implicitUniversalPattern, "$1 * $2").replace(emptyCombinatorPattern, "$1 *").trim() || "*";
+ }
+ //#endregion
+ //#region src/urls.ts

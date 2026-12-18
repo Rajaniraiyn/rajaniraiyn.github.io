@@ -1,0 +1,59 @@
+{
+  "lsp": {
+    "typescript-ls": {
+      "binary": {
+        "path": "node_modules/.bin/tsrs",
+        "arguments": ["--lsp", "--stdio"],
+        "env": { "TSRS_FAST": "1" }
+      },
+      "initialization_options": { "runExternalCode": true }
+    },
+    "mdx-analyzer": {
+      "binary": {
+        "path": "node_modules/.bin/tsrs",
+        "arguments": ["--lsp", "--stdio"],
+        "env": { "TSRS_FAST": "1" }
+      }
+    },
+    "tailwindcss-language-server": {
+      "settings": { "classFunctions": ["cn"] }
+    },
+    "mdx": {
+      "initialization_options": { "runExternalCode": true }
+    }
+  },
+  "languages": {
+    // The plain CSS server flags @theme and @source as errors.
+    "CSS": {
+      "language_servers": [
+        "tailwindcss-intellisense-css",
+        "!vscode-css-language-server",
+        "..."
+      ]
+    },
+    "TypeScript": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    },
+    "TSX": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    },
+    "JavaScript": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    }
+  }
+}

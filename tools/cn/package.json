@@ -1,0 +1,23 @@
+{
+  "name": "@site/cn",
+  "private": true,
+  "type": "module",
+  "description": "cn(): Tailwind class composition, precomputed at build time (no runtime merge).",
+  "exports": {
+    ".": "./index.ts",
+    "./resolver": "./resolver.ts",
+    "./vite": "./vite.ts"
+  },
+  "dependencies": {
+    "@tailwindcss/node": "catalog:",
+    "@webref/css": "^8.7.10",
+    "lightningcss": "^1.33.0",
+    "magic-string": "catalog:"
+  },
+  "peerDependencies": {
+    "vite": "catalog:"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}
