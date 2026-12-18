@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { COMPANIES, works } from '@/data/works'
 import { formatDate } from '@/lib/date'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { BuildingIcon, CalendarIcon, ExternalLink } from 'lucide-react'
+import { ArrowLeftIcon, BuildingIcon, CalendarIcon, ExternalLink } from 'lucide-react'
 import { z } from 'zod/mini'
 
 const validateParams = z.object({
@@ -21,82 +21,128 @@ function RouteComponent() {
     const work = Route.useLoaderData()
 
     return (
-        <div className='space-y-8 scroll-pt-1 px-2'>
+        <div className='space-y-8 scroll-pt-1 px-2 max-w-3xl mx-auto'>
+            <div>
+                <Link
+                    to="/"
+                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1.5 rounded-md border border-border/60 hover:bg-accent/50"
+                >
+                    <ArrowLeftIcon className="size-3.5" />
+                    <span>All work &amp; projects</span>
+                </Link>
+            </div>
+
             <section className='space-y-6'>
-                <div className='flex flex-col items-center space-y-4 text-center'>
-                    <Avatar className="size-20 sm:size-24 rounded-2xl bg-muted border-2 border-border">
+                <div className='flex flex-col sm:flex-row sm:items-center gap-4'>
+                    <Avatar className="size-16 sm:size-20 rounded-2xl bg-muted border border-border shrink-0">
                         <AvatarImage src={work.icon} alt={work.company} />
                         <AvatarFallback className="rounded-2xl">
-                            <BuildingIcon className="size-8" />
+                            <BuildingIcon className="size-7" />
                         </AvatarFallback>
                     </Avatar>
 
-                    <div className='space-y-2'>
-                        <h1 className='text-2xl font-bold font-departure-mono uppercase tracking-tight sm:text-4xl'>
-                            with {work.company}
-                        </h1>
-                        <p className='text-lg font-semibold text-muted-foreground'>
-                            {work.title}
-                        </p>
-                        <div className='flex items-center justify-center gap-2 text-sm text-muted-foreground'>
-                            <CalendarIcon className="size-4" />
-                            <time dateTime={work.startDate}>{formatDate(work.startDate)}</time>
-                            <span>-</span>
-                            <time dateTime={work.endDate}>{formatDate(work.endDate)}</time>
-                            <Link
-                                to={work.companyUrl}
+                    <div className='space-y-1.5 min-w-0'>
+                        <div className='flex flex-wrap items-baseline gap-x-3 gap-y-1'>
+                            <h1 className='text-2xl sm:text-3xl font-bold font-departure-mono uppercase tracking-tight'>
+                                {work.company}
+                            </h1>
+                            <a
+                                href={work.companyUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 ml-2 text-primary hover:text-primary/80 transition-colors"
+                                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                             >
                                 <ExternalLink className="size-3" />
                                 Visit
-                            </Link>
+                            </a>
                         </div>
+                        <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground'>
+                            <span className='font-medium text-foreground/90'>{work.title}</span>
+                            <span className='inline-flex items-center gap-1.5 text-xs'>
+                                <CalendarIcon className="size-3.5" />
+                                <time dateTime={work.startDate}>{formatDate(work.startDate)}</time>
+                                <span>to</span>
+                                <time dateTime={work.endDate}>{formatDate(work.endDate)}</time>
+                            </span>
+                        </div>
+                        <p className='text-sm text-muted-foreground leading-relaxed pt-0.5'>
+                            {work.summary}
+                        </p>
                     </div>
                 </div>
+
+                {work.highlights.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {work.highlights.map((stat) => (
+                            <div
+                                key={stat.label}
+                                className="rounded-xl border border-border/60 bg-card/50 px-3 py-2.5 space-y-0.5"
+                            >
+                                <div className="text-lg sm:text-xl font-bold font-departure-mono tracking-tight text-foreground">
+                                    {stat.value}
+                                </div>
+                                <div className="text-[11px] text-muted-foreground leading-snug">
+                                    {stat.label}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
             </section>
 
-            <section className='space-y-6'>
-                <h2 className='text-xl font-bold font-departure-mono uppercase tracking-tight text-center'>
-                    Journey Timeline
+            <section className='space-y-5'>
+                <h2 className='text-lg font-bold font-departure-mono uppercase tracking-tight'>
+                    Engineering Milestones
                 </h2>
 
-                <div className="relative mx-auto max-w-4xl">
-                    <div className="absolute left-[23px] top-4 bottom-4 w-px bg-border sm:left-[27px]" aria-hidden />
+                <div className="relative pl-5 sm:pl-6">
+                    <div className="absolute left-[5px] top-2 bottom-2 w-px bg-border/80" aria-hidden />
 
-                    <div className="space-y-6">
+                    <div className="space-y-5">
                         {work.timeline.map((entry, index) => (
-                            <article key={`${entry.date}-${index}`} className="grid grid-cols-[48px_1fr] gap-4 sm:grid-cols-[56px_1fr] sm:gap-6">
-                                <div className="relative flex items-start justify-center pt-1">
-                                    <div className="relative z-10 flex size-12 items-center justify-center rounded-full bg-background border-2 border-primary shadow-sm">
-                                        <div className="size-3 rounded-full bg-primary" />
-                                    </div>
-                                </div>
+                            <article key={`${entry.date}-${index}`} className="relative">
+                                <span
+                                    className="absolute -left-5 sm:-left-6 top-2 flex size-2.5 rounded-full bg-primary ring-4 ring-background"
+                                    aria-hidden
+                                />
 
-                                <div className="space-y-3 pb-2">
-                                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                                        <h3 className="text-lg font-semibold tracking-tight">
-                                            {entry.title}
-                                        </h3>
-                                        <Badge variant="secondary" className="w-fit shrink-0">
-                                            {entry.date}
-                                        </Badge>
-                                    </div>
+                                <Card className='border-border/60 bg-card/40 backdrop-blur-sm'>
+                                    <CardContent className="p-4 space-y-2.5">
+                                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                            <h3 className="text-base font-semibold tracking-tight text-foreground">
+                                                {entry.title}
+                                            </h3>
+                                            <span className="text-xs font-mono text-muted-foreground shrink-0">
+                                                {entry.date}
+                                            </span>
+                                        </div>
 
-                                    <Card className='border-border/50 bg-card/30 backdrop-blur-sm'>
-                                        <CardContent className="p-4">
-                                            <p className="text-sm leading-relaxed text-muted-foreground">
-                                                {entry.content}
-                                            </p>
-                                        </CardContent>
-                                    </Card>
-                                </div>
+                                        <ul className="space-y-1.5 text-sm text-muted-foreground list-disc pl-4 leading-relaxed">
+                                            {entry.points.map((point, i) => (
+                                                <li key={i}>{point}</li>
+                                            ))}
+                                        </ul>
+
+                                        {entry.tags && entry.tags.length > 0 && (
+                                            <div className="flex flex-wrap gap-1.5 pt-1">
+                                                {entry.tags.map((tag) => (
+                                                    <Badge
+                                                        key={tag}
+                                                        variant="secondary"
+                                                        className="text-[10px] font-normal px-2 py-0"
+                                                    >
+                                                        {tag}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </CardContent>
+                                </Card>
                             </article>
                         ))}
                     </div>
                 </div>
             </section>
         </div>
-    );
+    )
 }

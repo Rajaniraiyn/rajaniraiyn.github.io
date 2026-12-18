@@ -1,23 +1,24 @@
 import { TextHighlighter, type TextHighlighterRef } from "@/components/fancy/text/text-highlighter"
-import { DevToIcon, GithubIcon, InstagramIcon, LinkedinIcon, XIcon, YoutubeIcon } from '@/components/icons'
+import { DevToIcon, GithubIcon, LinkedinIcon, NPMIcon, RustIcon, XIcon } from '@/components/icons'
 import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from '@/components/ui/accordion'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Progress, ProgressIndicator, ProgressTrack } from "@/components/ui/progress"
 import { Tooltip, TooltipPopup, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTheme } from "@/contexts/use-theme"
 import { dispatchSummitLeave, dispatchSummitReached, hasCompletedGameProgress, useGameProgress } from '@/data/game-progress'
-import { projects, type Project, type Project as ProjectItem } from "@/data/projects"
+import { explorations, projects, upstreamContributions, type Project } from "@/data/projects"
 import { stack, type Stack } from "@/data/stack"
-import { works, type Work } from "@/data/works"
+import { works, type Company, type Work } from "@/data/works"
 import { useGameElement } from '@/hooks/use-game-element'
-import { GameElement, GameSurface } from '@/lib/game-types'
 import { formatDate } from '@/lib/date'
+import { GameElement, GameSurface } from '@/lib/game-types'
 import { cn } from '@/lib/utils'
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { BuildingIcon, ExternalLink, GithubIcon as GithubIconLucide } from 'lucide-react'
+import { createFileRoute } from '@tanstack/react-router'
+import { ArrowUpRightIcon, BuildingIcon, ChevronRightIcon, ExternalLink, GithubIcon as GithubIconLucide } from 'lucide-react'
 import type { Transition } from "motion"
-import type { ComponentProps, ReactNode } from 'react'
+import type { ComponentProps, KeyboardEvent, ReactNode } from 'react'
 import { Children, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod/mini'
 
@@ -44,6 +45,16 @@ function RouteComponent() {
         surface: GameSurface.WOOD,
         collisionSides: { top: true, bottom: true, left: true, right: true },
     })
+    const labTitleRef = useGameElement<HTMLHeadingElement>({
+        type: GameElement.PLATFORM,
+        surface: GameSurface.WOOD,
+        collisionSides: { top: true, bottom: true, left: true, right: true },
+    })
+    const upstreamTitleRef = useGameElement<HTMLHeadingElement>({
+        type: GameElement.PLATFORM,
+        surface: GameSurface.WOOD,
+        collisionSides: { top: true, bottom: true, left: true, right: true },
+    })
     const techStackRef = useGameElement<HTMLDivElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.WOOD,
@@ -57,18 +68,17 @@ function RouteComponent() {
     const connectDescriptionRef = useGameElement<HTMLParagraphElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.WOOD,
-        collisionSides: { top: true, },
+        collisionSides: { top: true },
     })
-
     const connectLinksRef = useGameElement<HTMLDivElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.WOOD,
-        collisionSides: { top: true, },
+        collisionSides: { top: true },
     })
     const connectFooterRef = useGameElement<HTMLDivElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.WOOD,
-        collisionSides: { top: true, },
+        collisionSides: { top: true },
     })
     const navigate = Route.useNavigate()
 
@@ -78,27 +88,87 @@ function RouteComponent() {
                 <h2 className='text-2xl font-bold sr-only'>About</h2>
                 <About />
             </section>
+
             <section className='space-y-4 px-2 max-w-3xl mx-auto'>
                 <h2 ref={workExperienceTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Work Experience</h2>
-                <Accordion className='flex flex-col gap-4 md:px-5' multiple>
-                    {Object.entries(works).map(([key, work]) => (
+                <div className='flex flex-col gap-4 md:px-5'>
+                    {(Object.entries(works) as [Company, Work][]).map(([key, work]) => (
                         <WorkExperience
                             key={key}
-                            onClick={() => navigate({ to: '/work/@{$company}', params: { company: key } })}
+                            onOpen={() => navigate({ to: '/work/@{$company}', params: { company: key } })}
                             {...work}
                         />
                     ))}
-                </Accordion>
-
+                </div>
             </section>
+
             <section className='space-y-4 px-2'>
-                <h2 ref={projectsTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Projects</h2>
-                <Accordion className='flex flex-col gap-4 md:px-5' multiple={false}>
-                    {Object.entries(projects).map(([key, project]) => (
-                        <ProjectItem key={key} {...project} />
+                <div className="space-y-1">
+                    <h2 ref={projectsTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Shipped Open Source</h2>
+                    <p className="text-xs text-muted-foreground">
+                        Maintained libraries, cross-OS CLIs, and standalone builds with published packages or benchmarks.
+                    </p>
+                </div>
+                <Accordion className='flex flex-col gap-3 md:px-5' multiple={false}>
+                    {projects.map((project) => (
+                        <ProjectRow key={project.name} {...project} />
                     ))}
                 </Accordion>
             </section>
+
+            <section className='space-y-4 px-2'>
+                <div className="space-y-1">
+                    <h2 ref={labTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Systems Lab &amp; Explorations</h2>
+                    <p className="text-xs text-muted-foreground">
+                        Bounded architecture sprints into AOT compilers, multi-OS UI runtimes, zero-tokio agent daemons, and type-level Rust proofs.
+                    </p>
+                </div>
+                <div className="grid gap-3 md:px-5 sm:grid-cols-2">
+                    {explorations.map((item) => (
+                        <a
+                            key={item.name}
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group rounded-2xl border border-border/60 bg-card/60 p-3.5 transition-colors hover:border-foreground/30 hover:bg-accent/40 space-y-1.5"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold group-hover:underline">{item.name}</span>
+                                <ArrowUpRightIcon className="size-3.5 text-muted-foreground group-hover:text-foreground shrink-0" />
+                            </div>
+                            <span className="text-[11px] text-muted-foreground/90 block">{item.tag}</span>
+                            <p className="text-xs text-muted-foreground leading-relaxed">{item.summary}</p>
+                        </a>
+                    ))}
+                </div>
+            </section>
+
+            <section className='space-y-4 px-2'>
+                <div className="space-y-1">
+                    <h2 ref={upstreamTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Upstream Ecosystem</h2>
+                    <p className="text-xs text-muted-foreground">
+                        Merged pull requests and platform root-cause fixes across third-party UI runtimes, desktop frameworks, routers, and Rust FFI/async crates.
+                    </p>
+                </div>
+                <div className="flex flex-col gap-2.5 md:px-5">
+                    {upstreamContributions.map((item) => (
+                        <a
+                            key={item.project}
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="group rounded-2xl border border-border/60 bg-card/40 px-3.5 py-2.5 transition-colors hover:border-foreground/30 hover:bg-accent/40"
+                        >
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                <span className="text-sm font-semibold group-hover:underline">{item.project}</span>
+                                <span className="text-xs text-muted-foreground">{item.scope}</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground leading-relaxed mt-1">{item.detail}</p>
+                        </a>
+                    ))}
+                </div>
+            </section>
+
             <section className='space-y-4 px-2 max-w-screen md:max-w-3xl mx-auto overflow-x-scroll'>
                 <RenderWhenVisible placeholderHeight={150}>
                     <Suspense fallback={<div className="h-[150px]" aria-hidden />}>
@@ -106,68 +176,69 @@ function RouteComponent() {
                     </Suspense>
                 </RenderWhenVisible>
             </section>
+
             <section className='space-y-4 px-2'>
                 <h2 ref={techStackRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Stack</h2>
                 <div className="grid [grid-template-columns:repeat(auto-fit,minmax(3rem,1fr))] gap-2">
-                    {Object.entries(stack).map(([key, stack]) => (
-                        <TechStackItem key={key} stack={stack} />
+                    {Object.entries(stack).map(([key, item]) => (
+                        <TechStackItem key={key} stack={item} />
                     ))}
                 </div>
             </section>
+
             <section className="space-y-4 px-2">
-                <div className="relative z-10 space-y-3 text-center">
-                    <h2 ref={connectTitleRef} className="text-xl w-fit font-medium lg:text-2xl font-departure-mono uppercase">Connect</h2>
-                    <p ref={connectDescriptionRef} className="text-muted-foreground mx-auto max-w-3xl font-light text-sm md:text-md">
-                        You can find me on everywhere with handle @rajaniraiyn Also see all
-                        social links in here
+                <div className="relative z-10 space-y-2">
+                    <h2 ref={connectTitleRef} className="text-2xl w-fit font-bold font-departure-mono uppercase">Connect</h2>
+                    <p ref={connectDescriptionRef} className="text-muted-foreground max-w-3xl text-sm">
+                        I go by <strong className="text-foreground font-medium">@rajaniraiyn</strong> everywhere. Reach out for systems, browser, runtime, or product engineering collaborations.
                     </p>
                 </div>
-                <div className="mx-auto max-w-4xl backdrop-blur-3xl [mask-image:radial-gradient(ellipse_100%_100%_at_50%_0%,#000_70%,transparent_100%)]">
-                    <div ref={connectLinksRef} className="bg-background gap-x-6 grid md:grid-cols-2 dark:bg-muted/50 rounded-xl border px-6 py-3 shadow-xl">
+                <div className="mx-auto max-w-4xl">
+                    <div ref={connectLinksRef} className="bg-background gap-x-6 grid md:grid-cols-2 dark:bg-muted/50 rounded-xl border px-6 py-3 shadow-sm">
                         <SocialLink
                             icon={<GithubIcon />}
-                            name="Github"
+                            name="GitHub"
                             link="https://github.com/rajaniraiyn"
-                            description="Explore my open-source projects and code repositories."
+                            description="Source code across CefSwift, jzon-rs, unffi, tsllvm, and upstream PRs."
                         />
                         <SocialLink
                             icon={<LinkedinIcon />}
                             name="LinkedIn"
                             link="https://www.linkedin.com/in/rajaniraiyn/"
-                            description="Connect with me professionally and explore my career journey."
+                            description="Engineering career timeline across Abacus.AI, Portal, and Santa Browser."
                         />
                         <SocialLink
                             icon={<XIcon />}
-                            name="X"
+                            name="X (@rajaniraiyn)"
                             link="https://x.com/rajaniraiyn"
-                            description="Follow me for design insights, tech updates, and creative content."
+                            description="Notes on browsers, compilers, JS/TS runtimes, Rust perf, and agent harnesses."
                         />
                         <SocialLink
-                            icon={<InstagramIcon />}
-                            name="Instagram"
-                            link="https://www.instagram.com/rajaniraiyn/"
-                            description="Visual stories, behind-the-scenes, and creative inspiration."
+                            icon={<RustIcon />}
+                            name="crates.io"
+                            link="https://crates.io/users/Rajaniraiyn"
+                            description="Published Rust crates including jzon-rs, jzon-rs-serde, and jzon-rs-compat."
                         />
                         <SocialLink
-                            icon={<YoutubeIcon />}
-                            name="Youtube"
-                            link="https://www.youtube.com/@rajaniraiyn"
-                            description="Watch tutorials, design processes, and creative content."
+                            icon={<NPMIcon />}
+                            name="npm"
+                            link="https://www.npmjs.com/~rajaniraiyn"
+                            description="TypeScript & runtime packages including unffi, react-alien-signals, and svelte-sound."
                         />
                         <SocialLink
                             icon={<DevToIcon />}
-                            name="Dev.to"
+                            name="Writing (DEV)"
                             link="https://dev.to/rajaniraiyn"
-                            description="Watch tutorials, design processes, and creative content."
+                            description="Articles on cross-platform UI architecture, Electron internals, and developer tooling."
                         />
                     </div>
                 </div>
-                <p ref={connectFooterRef} className="text-muted-foreground max-w-lg mx-auto text-center font-light text-sm md:text-md">
-                    For partnerships, collaborations, sponsorships, commissions, events,
-                    you can reach out to me at{" "}
+                <p ref={connectFooterRef} className="text-muted-foreground max-w-lg mx-auto text-center text-sm">
+                    Direct email:{" "}
                     <a className="hover:underline text-primary font-semibold" href="mailto:rajaniraiyn@gmail.com">rajaniraiyn@gmail.com</a>
                 </p>
             </section>
+
             {isGameActive && (
                 <Suspense fallback={null}>
                     <LazyGame />
@@ -212,38 +283,31 @@ function RenderWhenVisible({
     )
 }
 
-const CAREER_START_DATE = "2021-08-01";
-
 function About() {
-    const careerYears = new Date().getFullYear() - new Date(CAREER_START_DATE).getFullYear();
-
     return (
-        <div className="space-y-3">
+        <div className="space-y-3 text-sm sm:text-base leading-relaxed">
             <p>
-                Dynamic and versatile engineer with {careerYears}+ years of experience specializing in frontend and desktop application development, with a strong focus on{" "}
-                <HighlightedTextWithPreview isFirst>interaction engineering and user experience</HighlightedTextWithPreview>
+                I’m <strong className="font-semibold">Rajaniraiyn (Raj)</strong>, a generalist systems, interaction, and product engineer working across the full depth of client software:{" "}
+                <HighlightedTextWithPreview isFirst>native Chromium and VS Code forks, desktop apps, and OS integrations</HighlightedTextWithPreview>
+                , alongside compilers, native FFI runtimes, developer CLIs, and{" "}
+                <HighlightedTextWithPreview>AI agent harnesses</HighlightedTextWithPreview>
                 .
             </p>
             <p>
-                I architect impactful solutions, lead technical direction, and obsess over the details that elevate digital products—from{" "}
-                <HighlightedTextWithPreview>microinteractions</HighlightedTextWithPreview>{" "}
-                to{" "}
-                <HighlightedTextWithPreview>robust design systems</HighlightedTextWithPreview>
-                . Whether it’s building browsers, enhancing developer tools, or creating open-source projects, I bring ideas to life through{" "}
-                <HighlightedTextWithPreview>thoughtful design and meticulous engineering</HighlightedTextWithPreview>
+                I care equally about low-level execution and{" "}
+                <HighlightedTextWithPreview>interaction &amp; design engineering</HighlightedTextWithPreview>
+                . I’m comfortable deep inside{" "}
+                <HighlightedTextWithPreview>large C++/Rust codebases, SIMD kernels, and native OS bridges</HighlightedTextWithPreview>{" "}
+                while sweating design systems, animated browser chrome, flicker-free terminal renderers, and{" "}
+                <HighlightedTextWithPreview>fine-grained reactive UI</HighlightedTextWithPreview>
                 .
             </p>
             <p>
-                My expertise bridges product vision and implementation—contributing to{" "}
-                <HighlightedTextWithPreview>Chromium-based browsers</HighlightedTextWithPreview>
-                , engineering full-stack platforms, and integrating{" "}
-                <HighlightedTextWithPreview>AI capabilities for next-generation user experiences</HighlightedTextWithPreview>
-                . I thrive on tackling complex problems and delivering well-crafted solutions that scale.
-            </p>
-            <p>
-                I’m always exploring new technologies, mentoring teams, and advancing the craft of{" "}
-                <HighlightedTextWithPreview>developer experience and interaction design</HighlightedTextWithPreview>
-                . Let’s push boundaries and build incredible products.
+                At <strong className="font-semibold">Abacus.AI</strong>, I build the shared Rust/TS coding-agent runtime, split-buffer TUI, AST shell sandbox, and release infrastructure across our CLI, VS Code fork, extension, and desktop app. Previously{" "}
+                <HighlightedTextWithPreview>Founding Engineer at Portal</HighlightedTextWithPreview>{" "}
+                and engineer inside the{" "}
+                <HighlightedTextWithPreview>Chromium C++ tree at Santa Browser</HighlightedTextWithPreview>
+                .
             </p>
         </div>
     )
@@ -285,48 +349,73 @@ function HighlightedTextWithPreview({ children, isFirst }: { children: ReactNode
     return <TextHighlighter ref={attachHighlighterRef} {...highlighterProps}>{children}</TextHighlighter>;
 }
 
-function WorkExperience({ title, company, companyUrl, icon, startDate, endDate, className, ...props }: React.ComponentProps<typeof Card> & Work) {
+function WorkExperience({ title, company, companyUrl, summary, icon, startDate, endDate, className, onOpen }: Work & { className?: string; onOpen: () => void }) {
     const platformRef = useGameElement<HTMLDivElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.CONCRETE,
     })
 
+    const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onOpen()
+        }
+    }
 
     return (
         <Card
             ref={platformRef}
+            role="link"
+            tabIndex={0}
+            onClick={onOpen}
+            onKeyDown={handleKeyDown}
             className={cn(
-                'p-2 gap-1 last:border-b-1',
-                'supports-[corner-shape:squircle]:corner-shape-squircle supports-[corner-shape:squircle]:rounded-4xl',
-                'before:supports-[corner-shape:squircle]:corner-shape-squircle before:supports-[corner-shape:squircle]:rounded-4xl',
+                'group cursor-pointer p-3.5 gap-1.5 transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:ring-2 focus-visible:ring-ring',
+                'supports-[corner-shape:squircle]:corner-shape-squircle supports-[corner-shape:squircle]:rounded-3xl',
+                'before:supports-[corner-shape:squircle]:corner-shape-squircle before:supports-[corner-shape:squircle]:rounded-3xl',
                 className,
             )}
-            {...props}
         >
-            <CardHeader className="p-0 flex justify-between flex-row flex-wrap items-start gap-2">
-                <Avatar className="sm:size-12 rounded-xl bg-transparent">
+            <CardHeader className="p-0 flex justify-between flex-row items-start gap-3">
+                <Avatar className="size-10 sm:size-11 rounded-xl bg-transparent mt-0.5 shrink-0">
                     <AvatarImage src={icon} alt={company} />
                     <AvatarFallback>
                         <BuildingIcon className="size-4" />
                     </AvatarFallback>
                 </Avatar>
-                <div className='flex-1'>
-                    <CardTitle className="text-md font-semibold">
-                        {title}
-                    </CardTitle>
-                    <div className='flex flex-row items-center justify-between gap-2'>
-                        <Link className="text-sm text-muted-foreground" to={companyUrl}>{company}</Link>
-                        <span className="text-sm text-muted-foreground whitespace-pre">
-                            <time dateTime={startDate}>{formatDate(startDate)}</time> - <time dateTime={endDate}>{formatDate(endDate)}</time>
+                <div className='flex-1 min-w-0 space-y-1'>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <CardTitle className="text-base font-semibold flex items-center gap-1.5">
+                            <span>{title}</span>
+                            <span className="text-muted-foreground font-normal">·</span>
+                            <a
+                                href={companyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="text-foreground/90 hover:underline"
+                            >
+                                {company}
+                            </a>
+                        </CardTitle>
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            <time dateTime={startDate}>{formatDate(startDate)}</time> – <time dateTime={endDate}>{formatDate(endDate)}</time>
                         </span>
                     </div>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                        {summary}
+                    </p>
+                    <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-primary/80 group-hover:text-primary pt-0.5">
+                        Read engineering milestones
+                        <ChevronRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                 </div>
             </CardHeader>
         </Card>
     )
 }
 
-function ProjectItem({ name, github, website, startDate, endDate, description, details }: Project) {
+function ProjectRow({ name, github, website, badge, startDate, endDate, description, details }: Project) {
     const platformRef = useGameElement<HTMLDivElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.WOOD,
@@ -336,28 +425,37 @@ function ProjectItem({ name, github, website, startDate, endDate, description, d
         <AccordionItem
             render={<div ref={platformRef} />}
             className={cn(
-                'px-2 py-1 gap-1 border border-border/60 bg-card/60 last:border-b-1',
+                'px-3 py-2 gap-1 border border-border/60 bg-card/60 last:border-b-1',
                 'supports-[corner-shape:squircle]:corner-shape-squircle supports-[corner-shape:squircle]:rounded-2xl',
                 'before:supports-[corner-shape:squircle]:corner-shape-squircle before:supports-[corner-shape:squircle]:rounded-2xl'
             )}
         >
-            <AccordionTrigger className="p-0 flex flex-row justify-between items-center [&[data-panel-open]_svg[data-chevron]]:rotate-90 group">
-                <div className="flex items-center gap-3">
-                    <div className="flex-1">
-                        <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2">
+                <AccordionTrigger className="p-0 flex-1 flex flex-row justify-between items-center text-left [&[data-panel-open]_svg[data-chevron]]:rotate-90 group">
+                    <div className="min-w-0 pr-2">
+                        <div className="flex flex-wrap items-center gap-2">
                             <span className="text-base font-semibold">{name}</span>
-                            <ProjectLinks github={github} website={website} />
+                            {badge && (
+                                <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-normal">
+                                    {badge}
+                                </Badge>
+                            )}
                         </div>
-                        <span className="text-xs text-muted-foreground block">
-                            {startDate && endDate && `${formatDate(startDate)} - ${formatDate(endDate)}`}
+                        <span className="text-xs text-muted-foreground block mt-0.5">
+                            {startDate && endDate && (
+                                startDate.slice(0, 7) === endDate.slice(0, 7)
+                                    ? formatDate(startDate)
+                                    : `${formatDate(startDate)} – ${formatDate(endDate)}`
+                            )}
                         </span>
                     </div>
-                </div>
-            </AccordionTrigger>
-            <AccordionPanel className="text-sm text-muted-foreground mt-1">
-                <div>{description}</div>
-                {details && (
-                    <ul className="list-disc ml-4 mt-2 space-y-1">
+                </AccordionTrigger>
+                <ProjectLinks github={github} website={website} />
+            </div>
+            <AccordionPanel className="text-sm text-muted-foreground mt-2 pt-2 border-t border-border/40">
+                <div className="text-foreground/90 text-xs sm:text-sm leading-relaxed">{description}</div>
+                {details.length > 0 && (
+                    <ul className="list-disc ml-4 mt-2 space-y-1 text-xs leading-relaxed">
                         {Children.toArray(details).map((item, i) => (
                             <li key={i}>{item}</li>
                         ))}
@@ -369,15 +467,17 @@ function ProjectItem({ name, github, website, startDate, endDate, description, d
 }
 
 function ProjectLinks({ github, website }: { github?: string; website?: string }) {
+    if (!github && !website) return null
     return (
-        <div className="flex items-center gap-2 ml-2">
+        <div className="flex items-center gap-2 shrink-0 pl-2">
             {github && (
                 <a
                     href={github}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
-                    title="View on GitHub"
+                    className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-accent/50"
+                    title={`View ${github} on GitHub`}
+                    aria-label="View repository on GitHub"
                 >
                     <GithubIconLucide className="size-4" />
                 </a>
@@ -387,8 +487,9 @@ function ProjectLinks({ github, website }: { github?: string; website?: string }
                     href={website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-foreground transition-colors"
-                    title="Visit website"
+                    className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-accent/50"
+                    title={`Open ${website}`}
+                    aria-label="Visit project link"
                 >
                     <ExternalLink className="size-4" />
                 </a>
@@ -414,13 +515,12 @@ function TechStackItem({ stack }: { stack: Stack }) {
             <TooltipTrigger render={<stack.icon ref={platformRef} />} tabIndex={0} className="size-full cursor-help" />
             <TooltipPopup
                 side={isPlayerIn ? 'bottom' : 'top'}
-                // sideOffset={isPlayerIn ? -25 : undefined}
                 align={isPlayerIn ? 'start' : 'center'}
-                className='max-w-3xs flex-col gap-2'
+                className='max-w-xs flex-col gap-2'
             >
-                <div>
-                    <h3 className="text-lg font-medium">{stack.name}</h3>
-                    <p className="text-balance">{stack.description}</p>
+                <div className="space-y-1">
+                    <h3 className="text-sm font-semibold">{stack.name}</h3>
+                    <p className="text-xs text-balance leading-relaxed">{stack.description}</p>
                 </div>
                 <Progress value={stack.proficiency * 100} className="w-full">
                     <ProgressTrack>
@@ -438,7 +538,7 @@ const SocialLink = ({
     link,
     description,
 }: {
-    icon: React.ReactNode;
+    icon: ReactNode;
     name: string;
     link: string;
     description: string;
@@ -446,24 +546,25 @@ const SocialLink = ({
     const platformRef = useGameElement<HTMLAnchorElement>({
         type: GameElement.PLATFORM,
         surface: GameSurface.WOOD,
-        collisionSides: { top: true, },
+        collisionSides: { top: true },
     })
     return (
-        <Link
+        <a
             ref={platformRef}
             target="_blank"
-            to={link}
-            className="grid hover:bg-secondary hover:rounded-xl grid-cols-[auto_1fr_auto] items-center rounded-b-none gap-3 border-b border-dashed p-3 last:border-b-0"
+            rel="noopener noreferrer"
+            href={link}
+            className="grid hover:bg-secondary hover:rounded-xl grid-cols-[auto_1fr] items-center rounded-b-none gap-3 border-b border-dashed p-3 last:border-b-0 transition-colors"
         >
-            <div className="bg-muted border-foreground/5 flex size-12 items-center justify-center rounded-lg border">
+            <div className="bg-muted border-foreground/5 flex size-11 items-center justify-center rounded-lg border shrink-0">
                 {icon}
             </div>
-            <div className="space-y-0.5">
+            <div className="space-y-0.5 min-w-0">
                 <h3 className="text-sm font-medium">{name}</h3>
-                <p className="text-muted-foreground line-clamp-1 text-sm">
+                <p className="text-muted-foreground line-clamp-2 text-xs leading-snug">
                     {description}
                 </p>
             </div>
-        </Link>
+        </a>
     );
 };
