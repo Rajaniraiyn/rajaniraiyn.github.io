@@ -4,7 +4,6 @@ import { Loading, onSettled, Show } from "solid-js";
 import { SiteFooter } from "./components/molecules/site-footer";
 import { SiteHeader } from "./components/molecules/site-header";
 import { findWallpaper } from "./data/wallpapers";
-import { createGameHost, GameHostContext } from "./game/host";
 import { createHydrated } from "./lib/hydrated";
 import { createStored, FAVORITE_WALLPAPER_KEY } from "./lib/stored";
 import { markdownPath, pagePath } from "./meta";
@@ -67,57 +66,54 @@ function Backdrop(props: { src: string | undefined }) {
 }
 
 export default function App() {
-  const host = createGameHost();
   return (
-    <GameHostContext value={host}>
-      <Router>
-        {(route) => {
-          useViewTransitions();
-          const location = useLocation();
-          const [saved] = createStored<string | null>(
-            FAVORITE_WALLPAPER_KEY,
-            null,
+    <Router>
+      {(route) => {
+        useViewTransitions();
+        const location = useLocation();
+        const [saved] = createStored<string | null>(
+          FAVORITE_WALLPAPER_KEY,
+          null,
+        );
+        const wallpaper = () => findWallpaper(saved());
+        const hydrated = createHydrated();
+        const isHome = () => pagePath(location.pathname) === paths();
+        onSettled(() => {
+          // Mood swings in the tab title: nothing to do with the first paint, so loaded when idle.
+          let stop: (() => void) | undefined;
+          const idle = requestIdleCallback(() =>
+            import("./lib/tab-moods").then((moods) => {
+              stop = moods.startTabMoods();
+            }),
           );
-          const wallpaper = () => findWallpaper(saved());
-          const hydrated = createHydrated();
-          const isHome = () => pagePath(location.pathname) === paths();
-          onSettled(() => {
-            // Mood swings in the tab title: nothing to do with the first paint, so loaded when idle.
-            let stop: (() => void) | undefined;
-            const idle = requestIdleCallback(() =>
-              import("./lib/tab-moods").then((moods) => {
-                stop = moods.startTabMoods();
-              }),
-            );
-            return () => {
-              cancelIdleCallback(idle);
-              stop?.();
-            };
-          });
-          return (
-            <>
-              <RouteHead />
-              <Backdrop src={wallpaper()?.src} />
-              <SiteHeader
-                home={paths()}
-                isHome={isHome()}
-                centered={wallpaper() !== undefined}
-              />
-              <div class="mx-auto max-w-3xl px-3 pt-4 pb-16">
-                <Loading>{route.children}</Loading>
-              </div>
-              <SiteFooter
-                author={site.author}
-                playHref={paths({ game: "true" })}
-                backdropsHref={paths["wall-of-papers"]()}
-                gameActive={
-                  hydrated() && isHome() && location.query.game === "true"
-                }
-              />
-            </>
-          );
-        }}
-      </Router>
-    </GameHostContext>
+          return () => {
+            cancelIdleCallback(idle);
+            stop?.();
+          };
+        });
+        return (
+          <>
+            <RouteHead />
+            <Backdrop src={wallpaper()?.src} />
+            <SiteHeader
+              home={paths()}
+              isHome={isHome()}
+              centered={wallpaper() !== undefined}
+            />
+            <div class="mx-auto max-w-3xl px-3 pt-4 pb-16">
+              <Loading>{route.children}</Loading>
+            </div>
+            <SiteFooter
+              author={site.author}
+              playHref={paths({ game: "true" })}
+              backdropsHref={paths["wall-of-papers"]()}
+              gameActive={
+                hydrated() && isHome() && location.query.game === "true"
+              }
+            />
+          </>
+        );
+      }}
+    </Router>
   );
 }
