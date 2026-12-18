@@ -1,5 +1,5 @@
 import { useBeforeLeave, useLocation } from "@solidjs/router";
-import { onSettled } from "solid-js";
+import { onCleanup, onSettled } from "solid-js";
 import { pagePath } from "./meta";
 
 /** Runs in-app navigations to another page, back/forward included, inside a view transition. */
@@ -19,8 +19,9 @@ export function useViewTransitions() {
   // Component-level setup/teardown via `onSettled` (never runs on the server).
   // The router undoes a held back/forward and replays it, so hold the step before it sees it:
   // capture listeners on window run first, and the router reads history.state, not the event.
+  const listening = new AbortController();
+  onCleanup(() => listening.abort());
   onSettled(() => {
-    const listening = new AbortController();
     let replaying = false;
     addEventListener(
       "popstate",
@@ -41,7 +42,6 @@ export function useViewTransitions() {
       },
       { capture: true, signal: listening.signal },
     );
-    return () => listening.abort();
   });
 }
 
