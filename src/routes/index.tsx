@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { NoHydration } from "@solidjs/web";
 import { lazy, Show } from "solid-js";
 import { WhenVisible } from "@/components/atoms/when-visible";
+import { Upstream } from "@/components/molecules/upstream";
 import { About } from "@/components/molecules/about";
 import { Connect } from "@/components/molecules/connect";
 import { Contributions } from "@/components/molecules/contributions";
@@ -31,14 +32,6 @@ const ContributionsTooltip = lazy(
     export: "ContributionsTooltip",
   },
 );
-const UpstreamMap = lazy(() => import("@/components/molecules/upstream-map"), {
-  export: "UpstreamMap",
-});
-// The upstream map's first paint: the same lazy component, rendered on the server only (the
-// async render waits for it). The ternary sits at module level, where the client build folds it
-// away; inside JSX the compiler would wrap it in a memo and keep it.
-const UPSTREAM_PRERENDER = "upstream-prerender";
-const PrerenderedUpstream = import.meta.env.SSR ? UpstreamMap : () => null;
 const Game = lazy(() => import("@/game/overlay"), { export: "GameOverlay" });
 
 export const route = {
@@ -113,15 +106,7 @@ export default function Home() {
         id="upstream"
         more={{ href: openSource("upstream"), label: "See all contributions" }}
       >
-        {/* Prerendered in its default state; the live map replaces it near the viewport. */}
-        <div id={UPSTREAM_PRERENDER}>
-          <NoHydration>
-            <PrerenderedUpstream />
-          </NoHydration>
-        </div>
-        <WhenVisible>
-          <UpstreamMap live replaces={UPSTREAM_PRERENDER} />
-        </WhenVisible>
+        <Upstream />
       </HomeSection>
       <section aria-label="GitHub contributions">
         <NoHydration>

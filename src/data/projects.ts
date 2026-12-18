@@ -16,13 +16,6 @@ export type Exploration = {
   summary: string;
 };
 
-export type UpstreamContribution = {
-  project: string;
-  scope: string;
-  href: string;
-  detail: string;
-};
-
 export const projects: Project[] = [
   {
     name: "CefSwift",
@@ -186,36 +179,5 @@ export const explorations: Exploration[] = [
     href: "https://github.com/Rajaniraiyn/gdp-rs",
     summary:
       "no_std Ghosts of Departed Proofs for Rust: compile-time invariants with no runtime cost. Picks up the language-design thread I started with @rajlang in 2021.",
-  },
-];
-
-export const upstreamContributions: UpstreamContribution[] = [
-  {
-    project: "longbridge/nsh",
-    scope: "Cross-OS Native UI Framework (Rust) · 46 merged PRs",
-    href: "https://github.com/longbridge/nsh/commits/main/?author=Rajaniraiyn",
-    detail:
-      "46 merged PRs and 100+ issues, credited in v0.10.0. macOS: haptics (#5463), SF Symbols (#5466). Windows: hosted-HWND focus, clipping, and drag capture (#6604–#6606), PerMonitorV2 manifests (#5449), DWM backdrops. Linux: GTK overlay framing (#6711), keypad focus (#6697). Android: pointer click audio (#5450). Also moveToTrash (#5442), DiffView stats (#5441, #5443), and element::to_json (#5418).",
-  },
-  {
-    project: "assistant-ui & Agent Squad",
-    scope: "Agent & Streaming Runtime SDKs · 10 merged PRs",
-    href: "https://github.com/2FastLabs/agent-squad/pull/111",
-    detail:
-      "5 merged PRs in assistant-ui (#597 async-iterator streaming for the local runtime, thread import/export, reset) and 5 in Agent Squad, originally from AWS (#111 libsql/SQLite conversation storage, OpenAI classifier, async API fixes).",
-  },
-  {
-    project: "tauri-apps/tauri & Zutron",
-    scope: "Desktop Runtimes & Electron IPC",
-    href: "https://github.com/tauri-apps/tauri/pull/9890",
-    detail:
-      "const-fn dev-mode API refactor in Tauri (#9890), WebContentsView state sync in Zutron (#67), and typed async IPC keyed by WebContents ID in electron-bridge-ipc (#1, #2).",
-  },
-  {
-    project: "TanStack/router, boltffi & smol-rs/polling",
-    scope: "Web Routing, Android JNI & Windows IOCP",
-    href: "https://github.com/boltffi/boltffi/pull/249",
-    detail:
-      "Fixed an Android JNI sync-callback crash on load in boltffi (#249), traced ViewTransition promise rejections in TanStack Router (#7906), and sent a fix for a Windows IOCP SeqCst wakeup race in smol-rs/polling (#272).",
   },
 ];

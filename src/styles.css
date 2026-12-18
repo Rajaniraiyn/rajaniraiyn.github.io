@@ -8,6 +8,7 @@
   ::before,
   ::after,
   ::backdrop {
+    box-sizing: border-box;
     border: 0 solid;
   }
 
@@ -83,11 +84,41 @@
   --ui-level-4: color-mix(in oklab, var(--ui-foreground) 56%, transparent);
   --ui-level-5: color-mix(in oklab, var(--ui-foreground) 76%, transparent);
   --ui-level-6: var(--ui-foreground);
-  /* Employer open source in the upstream treemap: a muted blue, apart from community work. */
+  /* Employer open source: a muted blue, apart from community work (tags and chips). */
   --ui-employer: light-dark(
     oklch(0.55 0.09 250 / 0.22),
     oklch(0.72 0.08 250 / 0.2)
   );
+  /* Upstream map cells: five steps of green for community work and blue for the employer's,
+     mixed into the card so the lightest step still reads against it in both themes. */
+  --ui-heat: light-dark(oklch(0.58 0.15 158), oklch(0.76 0.16 158));
+  --ui-heat-employer: light-dark(oklch(0.55 0.15 258), oklch(0.72 0.13 258));
+  --ui-heat-1: color-mix(in oklab, var(--ui-heat) 36%, var(--ui-card));
+  --ui-heat-2: color-mix(in oklab, var(--ui-heat) 52%, var(--ui-card));
+  --ui-heat-3: color-mix(in oklab, var(--ui-heat) 68%, var(--ui-card));
+  --ui-heat-4: color-mix(in oklab, var(--ui-heat) 84%, var(--ui-card));
+  --ui-heat-5: var(--ui-heat);
+  --ui-heat-employer-1: color-mix(
+    in oklab,
+    var(--ui-heat-employer) 24%,
+    var(--ui-card)
+  );
+  --ui-heat-employer-2: color-mix(
+    in oklab,
+    var(--ui-heat-employer) 40%,
+    var(--ui-card)
+  );
+  --ui-heat-employer-3: color-mix(
+    in oklab,
+    var(--ui-heat-employer) 57%,
+    var(--ui-card)
+  );
+  --ui-heat-employer-4: color-mix(
+    in oklab,
+    var(--ui-heat-employer) 76%,
+    var(--ui-card)
+  );
+  --ui-heat-employer-5: var(--ui-heat-employer);
 }
 
 @theme inline {
@@ -242,35 +273,21 @@
   @apply transition-colors hover:border-foreground/30 hover:bg-accent;
 }
 
-/* Upstream map tiles: name and number where they fit, an info mark where they don't; the tooltip
-   holds the details either way. Container size queries, so it follows each tile's own box. */
+/* Upstream map labels: name and number where the tile has room, the name alone where it's
+   short, nothing where it's tiny (the tooltip and the list still name it). Size queries on the
+   label's own box, which covers its tile. */
 @layer base {
-  .upstream-tile {
+  .upstream-label {
     container-type: size;
   }
-  .tile-label {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .tile-info {
-    display: none;
-  }
-  /* Short tiles put the number beside the name; tiles too small for either show the mark. */
-  @container (height < 2.5rem) {
-    .tile-label {
-      flex-direction: row;
-      align-items: baseline;
-      justify-content: flex-start;
-      gap: 0.5rem;
-    }
-  }
-  @container (width < 3.5rem) or (height < 1rem) {
-    .tile-label {
+  @container (height < 2.6rem) or (width < 5.5rem) {
+    .upstream-label-value {
       display: none;
     }
-    .tile-info {
-      display: block;
+  }
+  @container (width < 5rem) or (height < 1.6rem) {
+    .upstream-label-chip {
+      display: none;
     }
   }
 }

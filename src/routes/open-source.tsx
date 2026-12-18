@@ -1,18 +1,18 @@
+import { For, Show } from "solid-js";
 import { PillLink } from "@/components/atoms/pill-link";
 import { LabGrid } from "@/components/molecules/lab-grid";
 import { ProjectAccordion } from "@/components/molecules/project-accordion";
 import { RepoList } from "@/components/molecules/repo-list";
 import { Section, SubSection } from "@/components/molecules/section";
-import { UpstreamIndex } from "@/components/molecules/upstream-index";
-import { UpstreamList } from "@/components/molecules/upstream-list";
+import { Upstream } from "@/components/molecules/upstream";
+import { moreExperiments, moreProjects } from "@/data/open-source";
+import { explorations, projects } from "@/data/projects";
 import {
-  moreExperiments,
-  moreProjects,
-  upstreamMerged,
+  communityMerged,
+  pullsUrl,
+  upstreamAlso,
   upstreamRepos,
-  upstreamSingles,
-} from "@/data/open-source";
-import { explorations, projects, upstreamContributions } from "@/data/projects";
+} from "@/data/upstream";
 import { sections } from "@/data/sections";
 import { paths } from "@/router";
 
@@ -64,9 +64,55 @@ export default function OpenSource() {
 
       <Section id="upstream" {...sections.upstream}>
         <div class="space-y-6">
-          <UpstreamList items={upstreamContributions} />
-          <SubSection title={<>All {upstreamMerged} merged PRs, by repo</>}>
-            <UpstreamIndex repos={upstreamRepos} singles={upstreamSingles} />
+          <Upstream />
+          <SubSection title={<>All {communityMerged} merged PRs, by repo</>}>
+            <ul class="divide-y divide-border text-sm">
+              <For each={upstreamRepos}>
+                {(repo) => (
+                  <li class="grid gap-0.5 py-2.5 @lg:grid-cols-[14rem_1fr] @lg:gap-4">
+                    <a
+                      href={pullsUrl(repo.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="flex items-baseline justify-between gap-2 font-medium hover:underline @lg:justify-start"
+                    >
+                      <span class="truncate">{repo.name}</span>
+                      <span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        {repo.pulls.length}
+                      </span>
+                    </a>
+                    <p class="text-muted-foreground">
+                      <Show when={repo.employer}>
+                        <span class="mr-1.5 rounded-sm bg-employer px-1 text-xs text-foreground">
+                          employer, not counted
+                        </span>
+                      </Show>
+                      {repo.note}
+                    </p>
+                  </li>
+                )}
+              </For>
+            </ul>
+            <p class="mt-3 text-sm text-muted-foreground">
+              Also:{" "}
+              <For each={upstreamAlso}>
+                {(item, index) => (
+                  <>
+                    {index() > 0 && "; "}
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-foreground hover:underline"
+                    >
+                      {item.label}
+                    </a>
+                    , {item.detail}
+                  </>
+                )}
+              </For>
+              .
+            </p>
           </SubSection>
         </div>
       </Section>
