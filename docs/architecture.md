@@ -6,7 +6,7 @@ How the site is put together, and why. Commands and conventions are in `AGENTS.m
 
 At build time:
 
-- `bun scripts/sync.ts` and `bun run sync:open-source` fetch public GitHub data (contribution counts, stars, DEV.to posts, public repos, merged upstream PRs) into `src/data/*.json`. CI runs them weekly (`.github/workflows/sync.yml`) and before each deploy; the committed snapshots are the fallback when the API is unavailable.
+- `bun scripts/sync.ts`, `bun run sync:open-source` and `bun run sync:writing` fetch public data (contribution counts, public repos, merged upstream PRs, DEV.to and other external entries with their covers) into `src/data/*.json` and `src/assets/writing/`. CI runs them weekly (`.github/workflows/sync.yml`) and before each deploy; the committed snapshots are the fallback when the API is unavailable.
 - Vite builds a client bundle and a server bundle. `prerender-crawler` renders every route with the server bundle into `dist/client/<path>/index.html`, then writes `sitemap.xml`, `robots.txt`, the Markdown twins and `llms.txt`.
 - Beasties inlines each page's critical CSS; the full stylesheet is linked at the end of `<body>`.
 - Derived numbers are computed where they're used, from the snapshots: contribution levels (`src/lib/levels.ts`), per-repo upstream totals and the spiral's weights (`src/lib/spiral.ts`).

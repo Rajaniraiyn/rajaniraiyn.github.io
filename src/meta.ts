@@ -18,10 +18,6 @@ export const profiles = [
   { name: "DEV", url: "https://dev.to/rajaniraiyn" },
 ];
 
-// Off by default until the blog is ready: `VITE_BLOG=true bun run build` routes and prerenders /feed.
-export const blogEnabled = (env: Record<string, unknown>) =>
-  env.VITE_BLOG === "true";
-
 // GitHub Pages serves every page as a directory (`/blog` redirects to `/blog/`), so that is its URL:
 // canonical, og:url, the sitemap and the head's keys agree between the prerender and the browser.
 export const pagePath = (pathname: string) => pathname.replace(/\/?$/, "/");

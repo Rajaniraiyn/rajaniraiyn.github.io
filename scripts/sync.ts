@@ -6,8 +6,6 @@ import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const GITHUB_USER = "Rajaniraiyn";
-const DEVTO_USER = "rajaniraiyn";
-const MIN_DEVTO_REACTIONS = 14;
 const TRACKED_REPOS = [
   "jzon-rs",
   "windows11",
@@ -144,61 +142,15 @@ async function fetchGitHub() {
   };
 }
 
-interface DevToArticle {
-  title: string;
-  description: string;
-  url: string;
-  canonical_url: string;
-  published_at: string;
-  reading_time_minutes: number;
-  public_reactions_count: number;
-  comments_count: number;
-}
-
-const cleanTitle = (title: string) =>
-  title
-    .replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-async function fetchDevTo() {
-  const res = await fetch(
-    `https://dev.to/api/articles?username=${DEVTO_USER}&per_page=100`,
-    { headers: { "User-Agent": "rajaniraiyn.dev-sync" } },
-  );
-  if (!res.ok) throw new Error(`DEV.to API failed: ${res.status}`);
-  const items = (await res.json()) as DevToArticle[];
-
-  // Keep only the posts that actually landed (high reactions/discussion) plus the newest 2026 piece,
-  // skipping video cross-posts that just point to YouTube.
-  return items
-    .filter((article) => {
-      if (article.canonical_url.includes("youtu.be")) return false;
-      const year = Number(article.published_at.slice(0, 4));
-      return (
-        article.public_reactions_count >= MIN_DEVTO_REACTIONS ||
-        (year >= 2026 && article.reading_time_minutes >= 4)
-      );
-    })
-    .map((article) => ({
-      title: cleanTitle(article.title),
-      date: article.published_at.slice(0, 10),
-      href: article.url,
-      readingMinutes: article.reading_time_minutes,
-      reactions: article.public_reactions_count,
-    }));
-}
-
-const [github, devto] = await Promise.all([fetchGitHub(), fetchDevTo()]);
+const github = await fetchGitHub();
 
 const synced = {
   syncedAt: new Date().toISOString().slice(0, 10),
   github,
-  devto,
 };
 
 const outPath = resolve(import.meta.dir, "../src/data/synced.json");
 await writeFile(outPath, `${JSON.stringify(synced)}\n`);
 console.log(
-  `Synced ${github.totalContributions} contributions (${github.counts.length} days), ${Object.keys(github.stars).length} repos, ${devto.length} DEV.to posts -> src/data/synced.json`,
+  `Synced ${github.totalContributions} contributions (${github.counts.length} days), ${Object.keys(github.stars).length} repos -> src/data/synced.json`,
 );

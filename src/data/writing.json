@@ -1,0 +1,115 @@
+{
+  "syncedAt": "2026-12-18",
+  "entries": [
+    {
+      "id": "devto-cross-platform-apps-don-t-need-to-mean-cross-platform-ui",
+      "kind": "article",
+      "source": "DEV",
+      "title": "Cross-Platform Apps Don’t Need to Mean Cross-Platform UI",
+      "date": "2026-04-28",
+      "href": "https://dev.to/rajaniraiyn/cross-platform-apps-dont-need-to-mean-cross-platform-ui-10e6",
+      "description": "For a long time, cross-platform app development felt like choosing the least painful compromise. You...",
+      "readingMinutes": 5,
+      "cover": {
+        "file": "devto-cross-platform-apps-don-t-need-to-mean-cross-platform-ui.webp",
+        "width": 768,
+        "height": 323
+      }
+    },
+    {
+      "id": "devto-unleashing-the-power-of-generator-functions-in-javascript-co",
+      "kind": "article",
+      "source": "DEV",
+      "title": "Unleashing the Power of Generator Functions in JavaScript: Cooking Up Code Magic!",
+      "date": "2023-08-22",
+      "href": "https://dev.to/rajaniraiyn/unleashing-the-power-of-generator-functions-in-javascript-cooking-up-code-magic-110a",
+      "description": "A Whimsical Coding Journey Ahoy, devs! Are you ready for a coding roller coaster into...",
+      "readingMinutes": 10,
+      "cover": {
+        "file": "devto-unleashing-the-power-of-generator-functions-in-javascript-co.webp",
+        "width": 768,
+        "height": 385
+      }
+    },
+    {
+      "id": "devto-introducing-continuum-design-system-a-modern-and-modular-ui-",
+      "kind": "article",
+      "source": "DEV",
+      "title": "Introducing Continuum Design System: A Modern and Modular UI Framework for Web Development",
+      "date": "2023-07-15",
+      "href": "https://dev.to/rajaniraiyn/introducing-continuum-design-system-a-modern-and-modular-ui-framework-for-web-development-cce",
+      "description": "Are you looking for a design system that can help you create beautiful, consistent, and accessible...",
+      "readingMinutes": 6
+    },
+    {
+      "id": "devto-k-means-clustering-algorithm-demystified",
+      "kind": "article",
+      "source": "DEV",
+      "title": "k-Means Clustering Algorithm Demystified",
+      "date": "2023-06-16",
+      "href": "https://dev.to/rajaniraiyn/k-means-clustering-algorithm-demystified-1c9m",
+      "description": "K-means clustering is a method of vector quantization, originally from signal processing, that aims...",
+      "readingMinutes": 3,
+      "cover": {
+        "file": "devto-k-means-clustering-algorithm-demystified.webp",
+        "width": 768,
+        "height": 385
+      }
+    },
+    {
+      "id": "devto-understanding-the-contents-of-the-git-folder",
+      "kind": "article",
+      "source": "DEV",
+      "title": "Understanding the Contents of the .git Folder",
+      "date": "2023-05-24",
+      "href": "https://dev.to/rajaniraiyn/understanding-the-contents-of-the-git-folder-ef",
+      "description": "If you've ever used Git before, you're probably familiar with the .git folder. This folder contains...",
+      "readingMinutes": 3,
+      "cover": {
+        "file": "devto-understanding-the-contents-of-the-git-folder.webp",
+        "width": 768,
+        "height": 385
+      }
+    },
+    {
+      "id": "devto-a-love-story-of-svelte-and-jsx",
+      "kind": "article",
+      "source": "DEV",
+      "title": "A love story of Svelte and JSX",
+      "date": "2023-05-03",
+      "href": "https://dev.to/rajaniraiyn/a-love-story-of-svelte-and-jsx-13j",
+      "description": "Anyone who is a web developer has come across Svelte and JSX at some point in their life. Wait! What...",
+      "readingMinutes": 3,
+      "cover": {
+        "file": "devto-a-love-story-of-svelte-and-jsx.webp",
+        "width": 768,
+        "height": 323
+      }
+    },
+    {
+      "id": "devto-imagine-svelte-with-virtual-dom-a-vision-for-the-future-of-w",
+      "kind": "article",
+      "source": "DEV",
+      "title": "Imagine Svelte with Virtual DOM: A Vision for the Future of Web Frameworks",
+      "date": "2023-04-21",
+      "href": "https://dev.to/rajaniraiyn/imagine-svelte-with-virtual-dom-a-vision-for-the-future-of-web-frameworks-247h",
+      "description": "Hey there! Welcome to the exciting world of web development! Today, we're going to explore a...",
+      "readingMinutes": 7,
+      "cover": {
+        "file": "devto-imagine-svelte-with-virtual-dom-a-vision-for-the-future-of-w.webp",
+        "width": 768,
+        "height": 323
+      }
+    },
+    {
+      "id": "devto-spice-up-your-svelte-app-with-sound-interactions-using-svelt",
+      "kind": "article",
+      "source": "DEV",
+      "title": "Spice Up Your Svelte App with Sound Interactions using svelte-sound",
+      "date": "2023-03-20",
+      "href": "https://dev.to/rajaniraiyn/spice-up-your-svelte-app-with-sound-interactions-using-svelte-sound-4i6b",
+      "description": "How many of you have wondered how games are so addictive? One of the top reasons for that is the...",
+      "readingMinutes": 6
+    }
+  ]
+}

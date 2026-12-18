@@ -32,6 +32,7 @@ jobs:
       - run: bun run sync:open-source || echo "::warning::open-source sync failed, using the checked-in snapshot"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: bun run sync:writing || echo "::warning::writing sync failed, using the checked-in snapshot"
       - run: bun run build
       - uses: actions/upload-pages-artifact@v3
         with:

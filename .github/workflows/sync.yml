@@ -25,14 +25,15 @@ jobs:
       - run: bun run sync:open-source
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: bun run sync:writing
       - name: Commit updated data
         run: |
-          if git diff --quiet src/data/synced.json src/data/open-source.json; then
+          if [ -z "$(git status --porcelain src/data src/assets/writing)" ]; then
             echo "No changes in synced data."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/synced.json src/data/open-source.json src/data/upstream.json
+          git add src/data src/assets/writing
           git commit -m "chore(data): sync weekly GitHub, DEV.to and open-source snapshot"
           git push

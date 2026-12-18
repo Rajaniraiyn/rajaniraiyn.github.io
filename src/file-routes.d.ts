@@ -41,24 +41,6 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./routes/[...404]"), Extract<"route", keyof typeof import("./routes/[...404]")>>>;
     },
     {
-      path: "/feed/(post)";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/(post)"), Extract<"default", keyof typeof import("./routes/feed/(post)")>>>;
-      $$route?: undefined;
-    },
-    {
-      path: "/feed/(post)/harness-over-prompts";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/feed/(post)/harness-over-prompts.mdx")>>>;
-    },
-    {
-      path: "/feed/";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/index"), Extract<"default", keyof typeof import("./routes/feed/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/index"), Extract<"route", keyof typeof import("./routes/feed/index")>>>;
-    },
-    {
       path: "/";
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./routes/index"), Extract<"default", keyof typeof import("./routes/index")>>>;
@@ -81,6 +63,24 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./routes/work/[company]"), Extract<"default", keyof typeof import("./routes/work/[company]")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./routes/work/[company]"), Extract<"route", keyof typeof import("./routes/work/[company]")>>>;
+    },
+    {
+      path: "/writing/(post)";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/writing/(post)"), Extract<"default", keyof typeof import("./routes/writing/(post)")>>>;
+      $$route?: undefined;
+    },
+    {
+      path: "/writing/(post)/harness-over-prompts";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/harness-over-prompts.mdx")>>>;
+    },
+    {
+      path: "/writing/";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/writing/index"), Extract<"default", keyof typeof import("./routes/writing/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/index"), Extract<"route", keyof typeof import("./routes/writing/index")>>>;
     }
   ];
   export default routes;
@@ -104,29 +104,12 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/feed/";
-      id: "/feed/";
+      path: "/writing/";
+      id: "/writing/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/index"), Extract<"default", keyof typeof import("./routes/feed/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/index"), Extract<"route", keyof typeof import("./routes/feed/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/writing/index"), Extract<"default", keyof typeof import("./routes/writing/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/index"), Extract<"route", keyof typeof import("./routes/writing/index")>>>;
       children?: undefined;
-    },
-    {
-      path: "/feed/";
-      id: "/feed/(post)";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/(post)"), Extract<"default", keyof typeof import("./routes/feed/(post)")>>>;
-      $$route?: undefined;
-      children: readonly [
-        {
-          path: "/harness-over-prompts";
-          id: "/harness-over-prompts";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/feed/(post)/harness-over-prompts.mdx")>>>;
-          children?: undefined;
-        }
-      ];
     },
     {
       path: "/open-source";
@@ -151,6 +134,23 @@ declare module "virtual:file-routes" {
       $component: FileRouteLazyRef<Pick<typeof import("./routes/wall-of-papers"), Extract<"default", keyof typeof import("./routes/wall-of-papers")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./routes/wall-of-papers"), Extract<"route", keyof typeof import("./routes/wall-of-papers")>>>;
       children?: undefined;
+    },
+    {
+      path: "/writing/";
+      id: "/writing/(post)";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/writing/(post)"), Extract<"default", keyof typeof import("./routes/writing/(post)")>>>;
+      $$route?: undefined;
+      children: readonly [
+        {
+          path: "/harness-over-prompts";
+          id: "/harness-over-prompts";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route: FileRouteEagerRef<Pick<typeof import("./routes/writing/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/writing/(post)/harness-over-prompts.mdx")>>>;
+          children?: undefined;
+        }
+      ];
     }
   ];
 }

@@ -40,6 +40,12 @@ export default function Document(props: ParentProps) {
                 innerHTML={`var p=(${legacyHashPath})(location.hash,${JSON.stringify(import.meta.env.BASE_URL)});if(p)location.replace(p)`}
               />
               <link rel="icon" type="image/svg+xml" href={favicon} />
+              <link
+                rel="alternate"
+                type="application/atom+xml"
+                title={`Writing by ${site.author}`}
+                href={`${import.meta.env.BASE_URL}writing/feed.xml`}
+              />
               <meta name="author" content={site.author} />
               <meta property="og:site_name" content={site.name} />
               <meta property="og:locale" content="en_US" />

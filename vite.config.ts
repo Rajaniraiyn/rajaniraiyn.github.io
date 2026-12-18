@@ -3,16 +3,21 @@ import { generateLlmsTxtArtifacts } from "@mdream/js/llms-txt";
 import Beasties from "beasties";
 import { getCompatibleVersions } from "baseline-browser-mapping";
 import solid from "@solidjs/vite-plugin";
+import { routePathFromFile } from "filesystem-routing";
 import { DEFAULT_EXTENSIONS, fileRoutes } from "filesystem-routing/vite";
 import { indexable, type PrerenderIntegration } from "prerender-crawler";
 import { prerender, sitemap } from "prerender-crawler/vite";
 import { htmlToMarkdown } from "mdream";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig } from "vite";
 import * as pkg from "./package.json" with { type: "json" };
 import { cn } from "@site/cn/vite";
 import { mdx } from "@site/mdx/vite";
 import { COMPANIES } from "./src/data/companies.ts";
-import { author, blogEnabled, markdownPath, profiles } from "./src/meta.ts";
+import { readdirSync, readFileSync } from "node:fs";
+import { readFrontmatter } from "./tools/mdx/frontmatter.ts";
+import writing from "./src/data/writing.json" with { type: "json" };
+import { atom, isPostInfo, published } from "./src/lib/writing.ts";
+import { author, markdownPath, pagePath, profiles } from "./src/meta.ts";
 
 const homepage = new URL(pkg.homepage);
 // Baseline widely available as of today: Vite's default is a fixed 2023 snapshot. Advances when the package updates.
@@ -27,7 +32,7 @@ const target = getCompatibleVersions()
 const postDate = (html: string) =>
   /<time\b[^>]*\bdatetime="(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
 
-export default defineConfig(({ mode }) => ({
+export default defineConfig(({ command }) => ({
   base: homepage.pathname,
   build: { target },
   resolve: { tsconfigPaths: true },
@@ -53,6 +58,11 @@ export default defineConfig(({ mode }) => ({
     }),
     fileRoutes({
       types: "src/file-routes.d.ts",
+      // Draft posts are routes in dev only: a build never compiles, links or ships them.
+      toPath: (file) =>
+        command === "build" && isDraft(file)
+          ? undefined
+          : routePathFromFile(file),
       extensions: [...DEFAULT_EXTENSIONS, "mdx"],
     }),
     prerender({
@@ -63,7 +73,7 @@ export default defineConfig(({ mode }) => ({
         ...COMPANIES.map((company) => `/work/${company}`),
         "/open-source",
         "/wall-of-papers",
-        ...(blogEnabled(loadEnv(mode, process.cwd())) ? ["/feed"] : []),
+        "/writing",
         { path: "/404", filename: "404.html" },
       ],
       integrations: [
@@ -77,6 +87,7 @@ export default defineConfig(({ mode }) => ({
           },
         }),
         markdown(),
+        writingFeed(),
         {
           name: "robots",
           teardown: ({ emitFile }) =>
@@ -171,6 +182,61 @@ function markdown(): PrerenderIntegration {
       });
       emitFile({ filename: "llms.txt", contents: llmsTxt });
       emitFile({ filename: "llms-full.txt", contents: llmsFullTxt ?? "" });
+    },
+  };
+}
+
+/** A local post whose front-matter says `draft: true`. */
+function isDraft(routeFile: string) {
+  if (!routeFile.startsWith("/writing/(post)/")) return false;
+  try {
+    const source = readFileSync(`src/routes${routeFile}.mdx`, "utf8");
+    return !published(readFrontmatter(source), false);
+  } catch {
+    return false;
+  }
+}
+
+// /writing/feed.xml: published local posts (front-matter read from the MDX files, drafts left
+// out) and the external entries from the build-time snapshot.
+function writingFeed(): PrerenderIntegration {
+  const posts = new URL("./src/routes/writing/(post)/", import.meta.url);
+  return {
+    name: "writing-feed",
+    teardown: ({ emitFile }) => {
+      const local = readdirSync(posts)
+        .filter((file) => file.endsWith(".mdx"))
+        .flatMap((file) => {
+          const info = readFrontmatter(
+            readFileSync(new URL(file, posts), "utf8"),
+          );
+          if (!isPostInfo(info) || !published(info, false)) return [];
+          const path = pagePath(`/writing/${file.replace(/\.mdx$/, "")}`);
+          return [
+            {
+              title: info.title,
+              date: info.date,
+              url: new URL(path.slice(1), homepage).href,
+              summary: info.description,
+            },
+          ];
+        });
+      const external = writing.entries.map((entry) => ({
+        title: entry.title,
+        date: entry.date,
+        url: entry.href,
+        summary: entry.description,
+      }));
+      emitFile({
+        filename: "writing/feed.xml",
+        contents: atom({
+          title: `Writing by ${author}`,
+          url: new URL("writing/", homepage).href,
+          self: new URL("writing/feed.xml", homepage).href,
+          author,
+          entries: [...local, ...external],
+        }),
+      });
     },
   };
 }

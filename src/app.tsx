@@ -110,6 +110,7 @@ export default function App() {
               author={site.author}
               playHref={paths({ game: "true" })}
               backdropsHref={paths["wall-of-papers"]()}
+              writingHref={paths.writing()}
               gameActive={
                 hydrated() && isHome() && location.query.game === "true"
               }
