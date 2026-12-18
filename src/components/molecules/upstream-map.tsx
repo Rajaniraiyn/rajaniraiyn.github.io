@@ -22,6 +22,7 @@ import {
   SCALE_NOTE,
   weigh,
 } from "@/lib/spiral";
+import { Icon } from "../atoms/icon";
 import { TooltipCard } from "../atoms/tooltip-content";
 
 const all = repos(pulls);
@@ -38,13 +39,14 @@ const TURN = [
   "flex-row-reverse @lg:flex-col-reverse",
 ] as const;
 
-type Entry = { repo: Repo; weight: number };
+/** The spiral's fixed order: largest by merged PRs first. */
+const ORDER = weigh(all, "pulls").map((entry) => entry.repo);
 
 /**
  * Upstream work as a spiral of repo tiles: the biggest takes its share of the box, the next its
  * share of the rest at a quarter turn, winding inward. Nested flexbox does the layout, so it is
- * plain HTML when prerendered. Live, one control picks the metric (the change morphs as a view
- * transition where supported) and a tooltip gives each repo's numbers; tiles link to the PRs.
+ * plain HTML when prerendered. Live, one control picks the metric (tiles grow and shrink in place)
+ * and a tooltip gives each repo's numbers; tiles link to the PRs.
  */
 export function UpstreamMap(props: {
   live?: boolean;
@@ -56,46 +58,48 @@ export function UpstreamMap(props: {
     if (props.replaces) document.getElementById(props.replaces)?.remove();
   });
   const [metric, setMetric] = createSignal<Metric>("pulls");
-  const entries = createMemo(() => weigh(all, metric()));
+  // Each repo's weight for the current metric. The spiral's order and nesting stay fixed (by PRs),
+  // so a metric change only changes flex-grow, which CSS animates in place.
+  const weights = createMemo(
+    () =>
+      new Map(weigh(all, metric()).map((entry) => [entry.repo, entry.weight])),
+  );
+  const weight = (list: readonly Repo[]) =>
+    list.reduce((sum, repo) => sum + weights().get(repo)!, 0);
   const tooltip = props.live ? createTooltipController<Repo>() : undefined;
-  const choose = (next: Metric) => {
-    tooltip?.close();
-    if (
-      "startViewTransition" in document &&
-      matchMedia("(prefers-reduced-motion: no-preference)").matches
-    )
-      document.startViewTransition(() => setMetric(next));
-    else setMetric(next);
-  };
 
-  const tile = (entry: Entry) => {
-    const repo = entry.repo;
+  const tile = (repo: Repo) => {
     const className = [
-      "@container flex min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-md border p-2 text-xs transition-colors",
+      "upstream-tile flex min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-md border p-2 text-xs transition-[flex-grow,background-color] duration-500 ease-out motion-reduce:transition-none",
       repo.employer
         ? "border-employer bg-employer hover:bg-employer/60"
         : "border-border bg-foreground/6 hover:bg-foreground/14",
     ].join(" ");
-    const style = {
-      flex: `${entry.weight} 1 0`,
-      "view-transition-name": `repo-${repo.name.replace(/[^a-z0-9]/gi, "-")}`,
-    };
-    // Short name and the number; the owner and the rest are in the tooltip.
+    const style = () => ({ flex: `${weight([repo])} 1 0` });
+    // The short name and the number where the tile has room (see `.upstream-tile` in
+    // styles.css), an info mark where it doesn't; the tooltip holds the rest either way.
     const body = (
       <>
-        <span class="line-clamp-3 font-semibold wrap-anywhere">
-          {repo.name.split("/")[1]}
+        <span class="tile-label h-full min-w-0">
+          <span class="line-clamp-2 shrink-0 font-semibold break-words">
+            {repo.name.split("/")[1]}
+          </span>
+          <span class="truncate text-muted-foreground tabular-nums">
+            {formatValue(repo[metric()], metric())}
+          </span>
         </span>
-        <span class="hidden truncate text-muted-foreground tabular-nums @[3.5rem]:block">
-          {formatValue(repo[metric()], metric())}
-        </span>
+        <Icon
+          name="info"
+          aria-hidden="true"
+          class="tile-info m-auto size-4 text-muted-foreground"
+        />
       </>
     );
     return (
       <Show
         when={tooltip}
         fallback={
-          <div class={className} style={style}>
+          <div class={className} style={style()}>
             {body}
           </div>
         }
@@ -114,7 +118,7 @@ export function UpstreamMap(props: {
               />
             )}
             class={`${className} h-auto items-stretch gap-0 font-normal whitespace-normal focus-visible:outline-2 focus-visible:outline-ring`}
-            style={style}
+            style={style()}
           >
             {body}
           </TooltipTrigger>
@@ -123,16 +127,17 @@ export function UpstreamMap(props: {
     );
   };
 
-  // The spiral: the first entry, then the rest nested one quarter turn on.
-  const wind = (list: readonly Entry[], depth: number): JSX.Element =>
+  // The spiral: the first repo, then the rest nested one quarter turn on.
+  const wind = (list: readonly Repo[], depth: number): JSX.Element =>
     list.length === 1 ? (
       tile(list[0]!)
     ) : (
       <div
-        class={["flex min-h-0 min-w-0 gap-1", TURN[depth % 4]]}
-        style={{
-          flex: `${list.reduce((sum, entry) => sum + entry.weight, 0)} 1 0`,
-        }}
+        class={[
+          "flex min-h-0 min-w-0 gap-1 transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none",
+          TURN[depth % 4],
+        ]}
+        style={{ flex: `${weight(list)} 1 0` }}
       >
         {tile(list[0]!)}
         {wind(list.slice(1), depth + 1)}
@@ -145,7 +150,11 @@ export function UpstreamMap(props: {
         <SegmentedControl<Metric>
           aria-label="Size by"
           value={metric()}
-          onValueChange={(value) => value && choose(value)}
+          onValueChange={(value) => {
+            if (!value) return;
+            tooltip?.close();
+            setMetric(value);
+          }}
         >
           <SegmentedControlIndicator />
           <For each={Object.entries(METRICS) as [Metric, string][]}>
@@ -162,7 +171,7 @@ export function UpstreamMap(props: {
       </div>
       <div {...platform("plate")} class="@container">
         <div class="flex aspect-[3/4] *:flex-1 @lg:aspect-[16/7]">
-          {wind(entries(), 0)}
+          {wind(ORDER, 0)}
         </div>
       </div>
       <UpstreamTable list={all} class="sr-only" />

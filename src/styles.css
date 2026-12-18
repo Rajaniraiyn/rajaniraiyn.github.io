@@ -235,3 +235,36 @@
 @utility surface-link {
   @apply transition-colors hover:border-foreground/30 hover:bg-accent;
 }
+
+/* Upstream map tiles: name and number where they fit, an info mark where they don't; the tooltip
+   holds the details either way. Container size queries, so it follows each tile's own box. */
+@layer base {
+  .upstream-tile {
+    container-type: size;
+  }
+  .tile-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .tile-info {
+    display: none;
+  }
+  /* Short tiles put the number beside the name; tiles too small for either show the mark. */
+  @container (height < 2.5rem) {
+    .tile-label {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 0.5rem;
+    }
+  }
+  @container (width < 3.5rem) or (height < 1rem) {
+    .tile-label {
+      display: none;
+    }
+    .tile-info {
+      display: block;
+    }
+  }
+}
