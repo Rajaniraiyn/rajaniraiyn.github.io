@@ -53,7 +53,7 @@ const abacusTimeline: TimelineEntry[] = [
     title: "Rust Core & Flicker-Free Split-Buffer Terminal Renderer",
     points: [
       "Moved performance-critical filesystem, process, and OS integration paths into a shared Rust core behind TypeScript client surfaces.",
-      "Built a synchronized split-buffer TUI renderer: no alternate screen, no flicker.",
+      "Built a synchronized split-buffer TUI renderer that needs no alternate screen and never flickers.",
       "Cut first TUI paint from 2,013 ms to 247 ms (8.1x) and warm CLI startup from 151 ms to 57 ms (2.6x).",
       "Cut p95 keystroke-to-frame latency from 4.76 ms to 1.10 ms (4.3x) and peak RSS from 361 MiB to 275 MiB on a 2,000-line diff mount.",
     ],

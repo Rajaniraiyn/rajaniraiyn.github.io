@@ -1,16 +1,4 @@
 @layer base {
-  /* The about text's highlights sweep in left to right once, on first paint. */
-  .text-highlight {
-    background-image: linear-gradient(
-      var(--ui-highlight-1),
-      var(--ui-highlight-2),
-      var(--ui-highlight-3)
-    );
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
-    box-decoration-break: clone;
-  }
-
   /* The footer signature draws itself stroke by stroke each time it scrolls into view. */
   .signature path {
     stroke-dasharray: var(--length);
@@ -24,10 +12,6 @@
   @media (prefers-reduced-motion: no-preference) {
     @view-transition {
       navigation: auto;
-    }
-
-    .text-highlight {
-      animation: highlight-sweep 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
     }
   }
 
@@ -45,12 +29,6 @@
     ::view-transition-new(*) {
       animation: none !important;
     }
-  }
-}
-
-@keyframes highlight-sweep {
-  from {
-    background-size: 0% 100%;
   }
 }
 

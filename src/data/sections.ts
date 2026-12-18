@@ -9,7 +9,7 @@ export const sections = {
   lab: {
     title: "Systems Lab & Explorations",
     description:
-      "Side projects that test one idea each: AOT compilers, multi-OS UI runtimes, agent daemons, and type-level proofs in Rust.",
+      "Side projects that each test one idea, like AOT compilers, UI runtimes for every OS, agent daemons and type-level proofs in Rust.",
   },
   upstream: {
     title: "Upstream Ecosystem",

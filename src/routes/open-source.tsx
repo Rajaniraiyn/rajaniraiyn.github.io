@@ -20,7 +20,7 @@ export const route = {
   info: {
     title: "Open source",
     description:
-      "Every public project, experiment and upstream contribution by Raj (Rajaniraiyn Rajagiri): shipped libraries and CLIs, systems experiments, and merged PRs in other people’s projects.",
+      "Every public project, experiment and upstream contribution by Raj (Rajaniraiyn Rajagiri), from shipped libraries and CLIs to merged PRs in other people’s projects.",
   },
 };
 
@@ -35,8 +35,8 @@ export default function OpenSource() {
         <div class="space-y-1">
           <h1 class="font-pixel text-3xl font-bold uppercase">Open source</h1>
           <p class="text-sm text-muted-foreground">
-            Everything public: what I ship, what I try, and what I fix in other
-            people’s code.
+            Everything I’ve made public. What I ship, what I try, and what I’ve
+            fixed in other people’s code.
           </p>
         </div>
       </div>

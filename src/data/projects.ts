@@ -133,7 +133,7 @@ export const projects: Project[] = [
     description:
       "The Windows 11 desktop shell, window manager, Action Center, and apps rebuilt without a framework, installable as a PWA.",
     details: [
-      "Plain HTML, CSS, and JavaScript, built early on: boot and login flows, taskbar, Start menu, Run dialog, touch keyboard, and embedded Edge, VS Code, and Calculator.",
+      "Built early on in plain HTML, CSS and JavaScript, with the boot and login flows, taskbar, Start menu, Run dialog, touch keyboard, and embedded Edge, VS Code and Calculator.",
     ],
   },
   {
@@ -144,7 +144,7 @@ export const projects: Project[] = [
     startDate: "2021-08-01",
     endDate: "2023-08-01",
     description:
-      "Early work: my first Electron privacy browser (Raj Browser, plus the awesome-electron-browsers list at 98★) and an accessible component library with 180+ commits (CDS).",
+      "My early work. My first Electron privacy browser (Raj Browser, plus the awesome-electron-browsers list at 98★) and an accessible component library with 180+ commits (CDS).",
     details: [
       "Raj Browser is where five years of Chromium and browser work started. awesome-electron-browsers lists Electron-based browsers and how they are built.",
     ],
@@ -171,14 +171,14 @@ export const explorations: Exploration[] = [
     tag: "Agent Daemon · Zero-tokio Rust",
     href: "https://github.com/arut-land/a",
     summary:
-      "Per-user Rust agent daemon without tokio: 33 crates, 2,100+ commits, 20 extension crates, under 10 MiB idle RSS, and native SwiftUI, Compose, and Linux front ends.",
+      "A per-user Rust agent daemon that doesn’t use tokio. It’s 33 crates and 2,100+ commits, idles under 10 MiB, and has native SwiftUI, Compose and Linux front ends.",
   },
   {
     name: "actuate",
     tag: "OS Automation · Rust / CLI",
     href: "https://github.com/Rajaniraiyn/actuate",
     summary:
-      "Desktop and mobile automation for agents: background input, a soft cursor drawn on the target window, and compact accessibility snapshots.",
+      "Desktop and mobile automation for agents. It sends input in the background, draws a soft cursor on the target window, and takes compact accessibility snapshots.",
   },
   {
     name: "gdp-rs & @rajlang",

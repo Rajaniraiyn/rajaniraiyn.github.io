@@ -32,7 +32,7 @@ export const socials: readonly SocialLink[] = [
     icon: "rust",
     name: "crates.io",
     href: "https://crates.io/users/Rajaniraiyn",
-    description: "Rust crates: jzon-rs, jzon-rs-serde, and jzon-rs-compat.",
+    description: "jzon-rs, jzon-rs-serde and jzon-rs-compat.",
   },
   {
     icon: "npm",

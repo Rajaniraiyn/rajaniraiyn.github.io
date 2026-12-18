@@ -2,7 +2,7 @@
   "name": "rajaniraiyn.dev",
   "version": "4.0.0",
   "homepage": "https://rajaniraiyn.dev/",
-  "description": "Raj (Rajaniraiyn Rajagiri) builds software from the engine up: browsers, runtimes, compilers, dev tools, and the interfaces on top.",
+  "description": "Raj (Rajaniraiyn Rajagiri) works on browsers, runtimes, compilers and dev tools, and the interfaces on top of them.",
   "private": true,
   "sideEffects": [
     "*.css"
