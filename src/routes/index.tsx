@@ -111,20 +111,21 @@ export default function Home() {
       >
         <LabGrid items={explorations.slice(0, HOME_LAB)} />
       </HomeSection>
-      <HomeSection
-        id="upstream"
-        more={{ href: openSource("upstream"), label: "See all contributions" }}
-      >
-        <Upstream />
-      </HomeSection>
-      <section aria-label="GitHub contributions">
+      {/* The year's activity first, then where some of it went upstream: one idea at a time. */}
+      <HomeSection id="activity">
         <NoHydration>
           <Contributions />
         </NoHydration>
         <WhenVisible>
           <ContributionsTooltip for="contributions" />
         </WhenVisible>
-      </section>
+      </HomeSection>
+      <HomeSection
+        id="upstream"
+        more={{ href: openSource("upstream"), label: "See all contributions" }}
+      >
+        <Upstream />
+      </HomeSection>
       <HomeSection id="stack">
         <WhenVisible fallback={<StackIcons items={stack} />}>
           <StackGrid items={stack} />

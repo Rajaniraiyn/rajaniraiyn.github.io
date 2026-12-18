@@ -13,6 +13,7 @@ export const sections = {
     description:
       "Small projects, each testing one idea: AOT compilers, UI runtimes for every OS, agent daemons, type-level proofs in Rust.",
   },
+  activity: { title: "Activity" },
   upstream: {
     title: "Upstream Ecosystem",
     description:
