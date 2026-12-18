@@ -1,149 +1,53 @@
-// Syncs public GitHub activity + pinned/active project stats and top DEV.to articles
-// into `src/data/synced.json`. Run locally or via `.github/workflows/sync.yml` once a week
+// Syncs the GitHub contribution calendar into `src/data/synced.json`. Run locally or via `.github/workflows/sync.yml` once a week
 // so visitors never hit rate limits or make client-side API calls.
 
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { GITHUB_USER, graphql } from "./github";
 
-const GITHUB_USER = "Rajaniraiyn";
-const TRACKED_REPOS = [
-  "jzon-rs",
-  "windows11",
-  "awesome-electron-browsers",
-  "react-alien-signals",
-  "svelte-sound",
-  "CefSwift",
-  "raj-browser",
-  "rtube",
-  "rajeo",
-] as const;
-
-interface GhDay {
-  date: string;
-  contributionCount: number;
-}
-
-interface GhGraphQLResponse {
-  data?: {
-    user?: {
-      status?: { message?: string | null; emoji?: string | null } | null;
-      contributionsCollection: {
-        contributionCalendar: {
-          totalContributions: number;
-          weeks: { contributionDays: GhDay[] }[];
-        };
-      };
-      repositories: {
-        nodes: {
-          name: string;
-          stargazerCount: number;
-          primaryLanguage: { name: string } | null;
-          pushedAt: string;
+type Calendar = {
+  user: {
+    contributionsCollection: {
+      contributionCalendar: {
+        totalContributions: number;
+        weeks: {
+          contributionDays: { contributionCount: number; date: string }[];
         }[];
       };
     };
-  };
-  errors?: { message: string }[];
-}
+  } | null;
+};
 
 async function fetchGitHub() {
-  const query = `query {
-    user(login: "${GITHUB_USER}") {
-      status { message emoji }
-      contributionsCollection {
-        contributionCalendar {
-          totalContributions
-          weeks {
-            contributionDays { date contributionCount }
+  const data = await graphql<Calendar>(
+    `
+      query ($login: String!) {
+        user(login: $login) {
+          contributionsCollection {
+            contributionCalendar {
+              totalContributions
+              weeks {
+                contributionDays {
+                  date
+                  contributionCount
+                }
+              }
+            }
           }
         }
       }
-      repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
-        nodes { name stargazerCount primaryLanguage { name } pushedAt }
-      }
-    }
-  }`;
-
-  // GH_PROFILE_TOKEN: a personal token (read:user), so the calendar counts private contributions
-  // as the profile page does. The Actions token only sees public ones.
-  const token =
-    process.env.GH_PROFILE_TOKEN ??
-    process.env.GITHUB_TOKEN ??
-    process.env.GH_TOKEN;
-  let payload: GhGraphQLResponse;
-
-  if (token) {
-    const res = await fetch("https://api.github.com/graphql", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "User-Agent": "rajaniraiyn.dev-sync",
-      },
-      body: JSON.stringify({ query }),
-    });
-    if (!res.ok) throw new Error(`GitHub GraphQL failed: ${res.status}`);
-    payload = (await res.json()) as GhGraphQLResponse;
-  } else {
-    // Local fallback: use authenticated `gh` CLI when running without GITHUB_TOKEN.
-    const proc = Bun.spawn(["gh", "api", "graphql", "-f", `query=${query}`], {
-      stdout: "pipe",
-      stderr: "pipe",
-    });
-    const out = await new Response(proc.stdout).text();
-    const err = await new Response(proc.stderr).text();
-    if ((await proc.exited) !== 0)
-      throw new Error(`gh api graphql failed: ${err.trim()}`);
-    payload = JSON.parse(out) as GhGraphQLResponse;
-  }
-
-  if (payload.errors?.length || !payload.data?.user)
-    throw new Error(
-      `GitHub GraphQL error: ${JSON.stringify(payload.errors ?? "missing user")}`,
-    );
-
-  const user = payload.data.user;
-  const cal = user.contributionsCollection.contributionCalendar;
-
-  // Compact encoding: only store the first day's ISO date + the daily counts. Levels are computed
-  // from the counts on our own scale (src/lib/levels.ts), not GitHub's quartiles.
-  // Reconstructing dates in the client takes 3 lines and shrinks synced.json from 29 KB to ~3.5 KB.
-  const allDays = cal.weeks.flatMap((week) => week.contributionDays);
-  const startDate = allDays[0]?.date ?? "";
-  const counts = allDays.map((day) => day.contributionCount);
-
-  // Compute current & longest streak from the calendar.
-  let longestStreak = 0;
-  let running = 0;
-  for (const count of counts) {
-    if (count > 0) {
-      running++;
-      if (running > longestStreak) longestStreak = running;
-    } else running = 0;
-  }
-  let currentStreak = 0;
-  for (let i = counts.length - 1; i >= 0; i--) {
-    const count = counts[i]!;
-    // Today (last entry) might still have 0 commits so far; skip only the final day if 0.
-    if (count === 0 && i === counts.length - 1) continue;
-    if (count > 0) currentStreak++;
-    else break;
-  }
-
-  const stars: Record<string, number> = {};
-  for (const repo of user.repositories.nodes) {
-    if ((TRACKED_REPOS as readonly string[]).includes(repo.name))
-      stars[repo.name] = repo.stargazerCount;
-  }
-
+    `,
+    { login: GITHUB_USER },
+  );
+  if (!data.user) throw new Error(`GitHub user ${GITHUB_USER} not found`);
+  const calendar = data.user.contributionsCollection.contributionCalendar;
+  // Compact: the first day's date and the daily counts. Levels come from the counts on the
+  // site's own scale (src/lib/levels.ts), and the client rebuilds the dates.
+  const days = calendar.weeks.flatMap((week) => week.contributionDays);
   return {
-    status: user.status?.message ?? null,
-    totalContributions: cal.totalContributions,
-    currentStreak,
-    longestStreak,
-    startDate,
-    counts,
-    stars,
+    totalContributions: calendar.totalContributions,
+    startDate: days[0]?.date ?? "",
+    counts: days.map((day) => day.contributionCount),
   };
 }
 
@@ -157,5 +61,5 @@ const synced = {
 const outPath = resolve(import.meta.dir, "../src/data/synced.json");
 await writeFile(outPath, `${JSON.stringify(synced)}\n`);
 console.log(
-  `Synced ${github.totalContributions} contributions (${github.counts.length} days), ${Object.keys(github.stars).length} repos -> src/data/synced.json`,
+  `Synced ${github.totalContributions} contributions (${github.counts.length} days) -> src/data/synced.json`,
 );

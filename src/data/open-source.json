@@ -242,13 +242,13 @@
       "homepage": "https://rajaniraiyn.dev/actuate/"
     },
     {
-      "name": "unified-share",
-      "description": "Adapter-driven nearby sharing core for Linux desktops",
+      "name": "omarchy-startup-manager",
+      "description": "Safe, zero-idle-overhead startup manager for Omarchy 4",
       "stars": 1,
-      "language": "Rust",
+      "language": "QML",
       "archived": true,
       "updated": "2026-08-20",
-      "url": "https://github.com/Rajaniraiyn/unified-share",
+      "url": "https://github.com/Rajaniraiyn/omarchy-startup-manager",
       "homepage": null
     },
     {
@@ -262,13 +262,13 @@
       "homepage": null
     },
     {
-      "name": "omarchy-startup-manager",
-      "description": "Safe, zero-idle-overhead startup manager for Omarchy 4",
+      "name": "unified-share",
+      "description": "Adapter-driven nearby sharing core for Linux desktops",
       "stars": 1,
-      "language": "QML",
+      "language": "Rust",
       "archived": true,
       "updated": "2026-08-20",
-      "url": "https://github.com/Rajaniraiyn/omarchy-startup-manager",
+      "url": "https://github.com/Rajaniraiyn/unified-share",
       "homepage": null
     },
     {

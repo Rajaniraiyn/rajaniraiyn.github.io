@@ -3,7 +3,7 @@ import { useLocation, useRouteMatches } from "@solidjs/router";
 import { Loading, onSettled, Show } from "solid-js";
 import { SiteFooter } from "./components/molecules/site-footer";
 import { SiteHeader } from "./components/molecules/site-header";
-import { createHydrated } from "./lib/hydrated";
+import { useGameRequested } from "./lib/game-requested";
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { wallpaperPreference } from "./lib/wallpaper";
 import { markdownPath, pagePath } from "./meta";
@@ -69,7 +69,7 @@ export default function App() {
       {(route) => {
         useViewTransitions();
         const location = useLocation();
-        const hydrated = createHydrated();
+        const gameRequested = useGameRequested();
         const isHome = () => pagePath(location.pathname) === paths();
         onSettled(() => {
           // Mood swings in the tab title: nothing to do with the first paint, so loaded when idle.
@@ -115,9 +115,7 @@ export default function App() {
               playHref={paths({ game: "true" })}
               backdropsHref={paths["wall-of-papers"]()}
               writingHref={paths.writing()}
-              gameActive={
-                hydrated() && isHome() && location.query.game === "true"
-              }
+              gameActive={gameRequested()}
             />
           </>
         );

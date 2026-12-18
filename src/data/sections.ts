@@ -1,4 +1,6 @@
 // Home page section headings and their one-line descriptions.
+export type SectionCopy = { title: string; description?: string };
+
 export const sections = {
   work: { title: "Work Experience" },
   projects: {
@@ -18,4 +20,4 @@ export const sections = {
   },
   stack: { title: "Stack" },
   connect: { title: "Connect" },
-} as const;
+} as const satisfies Record<string, SectionCopy>;

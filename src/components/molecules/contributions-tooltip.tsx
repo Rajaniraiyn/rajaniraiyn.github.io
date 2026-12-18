@@ -1,7 +1,7 @@
 import { createTooltipController, Tooltip } from "@ui-sdk/solid/tooltip";
 import { onSettled } from "solid-js";
 import { TooltipCard } from "../atoms/tooltip-content";
-import { MOODS } from "./contributions";
+import { MOODS } from "@/lib/levels";
 
 type Day = { date: string; count: number; level: number };
 

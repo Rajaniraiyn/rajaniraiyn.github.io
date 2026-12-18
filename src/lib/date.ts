@@ -1,32 +1,14 @@
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
+// Dates in the data are ISO strings: a month (`2024-06`) or a day (`2024-06-15`), or "Present".
+const monthYear = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
-export function formatDate(dateStr: string) {
-  if (!dateStr || dateStr === "Present") return "Present";
-  const match = /^(\d{4})-(\d{2})(?:-\d{2})?$/.exec(dateStr.trim());
-  if (match) {
-    const year = Number(match[1]);
-    const monthIndex = Number(match[2]) - 1;
-    if (monthIndex >= 0 && monthIndex < 12) {
-      return `${MONTHS[monthIndex]} ${year}`;
-    }
-  }
-  const date = new Date(dateStr);
-  const month = date.toLocaleString("en-US", {
-    month: "short",
-    timeZone: "UTC",
-  });
-  return `${month} ${date.getUTCFullYear()}`;
+/** "Jun 2024" for a month or day, "Present" as is. Read as UTC, so it's the same everywhere. */
+export function formatDate(value: string) {
+  if (!value || value === "Present") return "Present";
+  const iso = /^\d{4}-\d{2}$/.test(value.trim()) ? `${value.trim()}-01` : value;
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? value : monthYear.format(date);
 }

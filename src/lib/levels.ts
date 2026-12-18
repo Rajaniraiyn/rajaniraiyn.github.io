@@ -2,6 +2,17 @@
 // and let one outlier set the rest; a log scale over the shown range keeps light days apart and
 // saves the top steps for genuinely heavy days.
 
+/** How each level feels, from no contributions to the busiest days. */
+export const MOODS = [
+  "😴 Sleepy",
+  "🛋️ Lazy",
+  "🚶 Easy",
+  "🏃 Active",
+  "🧑‍💻 Busy",
+  "🔥 Intense",
+  "🤩 Crazy",
+] as const;
+
 /** Steps above zero; level 0 is a day with no contributions. */
 export const STEPS = 6;
 

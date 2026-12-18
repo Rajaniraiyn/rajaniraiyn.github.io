@@ -1,4 +1,3 @@
-import { useSearchParams } from "@solidjs/router";
 import type { JSX } from "@solidjs/web";
 import { NoHydration } from "@solidjs/web";
 import { lazy, Show } from "solid-js";
@@ -14,10 +13,10 @@ import { StackIcons } from "@/components/molecules/stack-icons";
 import { WorkList } from "@/components/molecules/work-list";
 import { socials } from "@/data/connect";
 import { explorations, projects } from "@/data/projects";
-import { sections } from "@/data/sections";
+import { type SectionCopy, sections } from "@/data/sections";
 import { stack } from "@/data/stack";
 import { COMPANIES, works } from "@/data/works";
-import { createHydrated } from "@/lib/hydrated";
+import { useGameRequested } from "@/lib/game-requested";
 import { paths } from "@/router";
 import { jsonLd, person, site } from "@/site";
 
@@ -51,8 +50,7 @@ function HomeSection(props: {
   more?: { href: string; label: string };
   children: JSX.Element;
 }) {
-  const section = () =>
-    sections[props.id] as { title: string; description?: string };
+  const section = (): SectionCopy => sections[props.id];
   return (
     <Section
       id={props.id}
@@ -66,8 +64,7 @@ function HomeSection(props: {
 }
 
 export default function Home() {
-  const [search] = useSearchParams<{ game?: string }>();
-  const hydrated = createHydrated();
+  const gameRequested = useGameRequested();
   const openSource = (anchor: string) => `${paths["open-source"]()}#${anchor}`;
   return (
     <main class="@container space-y-12 px-2">
@@ -140,7 +137,7 @@ export default function Home() {
         </p>
         <Connect links={socials} email={site.email} />
       </HomeSection>
-      <Show when={hydrated() && search.game === "true"}>
+      <Show when={gameRequested()}>
         <Game />
       </Show>
     </main>

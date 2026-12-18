@@ -3,15 +3,6 @@ import { github } from "@/data/synced.json";
 import { platform } from "@/game/platform";
 import { levels, thresholds } from "@/lib/levels";
 
-export const MOODS = [
-  "😴 Sleepy",
-  "🛋️ Lazy",
-  "🚶 Easy",
-  "🏃 Active",
-  "🧑‍💻 Busy",
-  "🔥 Intense",
-  "🤩 Crazy",
-] as const;
 const LEVEL = [
   "bg-level-0",
   "bg-level-1",

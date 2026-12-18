@@ -1,12 +1,10 @@
 // Snapshots public GitHub repos into `src/data/open-source.json` and every merged PR in other
 // people's public repos into `src/data/upstream.json`, so the build never calls GitHub. Needs the
-// GitHub CLI, signed in (or GH_TOKEN in CI): `bun run sync:open-source`. The lists below keep out
+// GitHub CLI, signed in, or a token in CI (scripts/github.ts): `bun run sync:open-source`. The lists below keep out
 // employer work, forks and trivial repos; the one employer repo that is public open source is
 // fetched on its own and tagged, so pages can show it apart from community contributions.
-import { $ } from "bun";
 import { resolve } from "node:path";
-
-const USER = "Rajaniraiyn";
+import { GITHUB_USER as USER, paginate } from "./github";
 // Employer orgs and the owner's own orgs: never upstream contributions.
 const NOT_UPSTREAM = [
   "abacusai",
@@ -53,9 +51,29 @@ type Repo = {
 // No em dashes in visible copy: repo descriptions are written elsewhere, so normalize them here.
 const tidy = (text: string) => text.replace(/\s*[—–]\s*/g, ": ").trim();
 
-const repos = (
-  (await $`gh repo list ${USER} --limit 200 --visibility public --json name,description,stargazerCount,isArchived,isFork,pushedAt,primaryLanguage,url,homepageUrl`.json()) as Repo[]
-)
+const repoNodes = await paginate<
+  {
+    user: {
+      repositories: {
+        pageInfo: { hasNextPage: boolean; endCursor: string | null };
+        nodes: Repo[];
+      };
+    };
+  },
+  Repo
+>(
+  `query($login: String!, $cursor: String) {
+    user(login: $login) {
+      repositories(first: 100, after: $cursor, privacy: PUBLIC, ownerAffiliations: OWNER) {
+        pageInfo { hasNextPage endCursor }
+        nodes { name description stargazerCount isArchived isFork pushedAt primaryLanguage { name } url homepageUrl }
+      }
+    }
+  }`,
+  { login: USER },
+  (data) => data.user.repositories,
+);
+const repos = repoNodes
   .filter(
     (repo) => !repo.isFork && repo.description && !SKIP_REPOS.has(repo.name),
   )
@@ -82,15 +100,25 @@ type Pull = {
   repository: { nameWithOwner: string; isPrivate: boolean };
 };
 
-const searchPulls = async (query: string) => {
-  const lines =
-    await $`gh api graphql --paginate -f q=${query} -f query=${"query($q:String!,$endCursor:String){search(query:$q,type:ISSUE,first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number title url mergedAt additions deletions commits{totalCount} repository{nameWithOwner isPrivate}}}}}"} --jq ${".data.search.nodes[]"}`.text();
-  return lines
-    .trim()
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as Pull);
-};
+const searchPulls = (query: string) =>
+  paginate<
+    {
+      search: {
+        pageInfo: { hasNextPage: boolean; endCursor: string | null };
+        nodes: Pull[];
+      };
+    },
+    Pull
+  >(
+    `query($q: String!, $cursor: String) {
+      search(query: $q, type: ISSUE, first: 100, after: $cursor) {
+        pageInfo { hasNextPage endCursor }
+        nodes { ... on PullRequest { number title url mergedAt additions deletions commits { totalCount } repository { nameWithOwner isPrivate } } }
+      }
+    }`,
+    { q: query },
+    (data) => data.search,
+  );
 
 const found = [
   ...(await searchPulls(
