@@ -25,7 +25,7 @@ import {
   pagePath,
   profiles,
 } from "./src/meta.ts";
-import { ogImage } from "./scripts/og-image.ts";
+import { ogImage, type OgArt } from "./scripts/og-image.ts";
 import { ico, png } from "./scripts/icons.ts";
 
 const homepage = new URL(pkg.homepage);
@@ -168,6 +168,15 @@ function warnUnlessRelativeHas(message: string) {
 
 // Each indexable page's Open Graph card, from its own og:title and og:description, at the path
 // its og:image names (src/meta.ts ogImagePath).
+const ogArt = (path: string): OgArt =>
+  path.startsWith("/work/")
+    ? "work"
+    : path.startsWith("/open-source")
+      ? "open-source"
+      : path.startsWith("/writing")
+        ? "writing"
+        : "home";
+
 function openGraphImages(): PrerenderIntegration {
   const meta = (html: string, property: string) =>
     new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(
@@ -190,7 +199,12 @@ function openGraphImages(): PrerenderIntegration {
           const url = `${homepage.host}${pagePath(page.path)}`;
           emitFile({
             filename: ogImagePath(page.path),
-            contents: await ogImage({ title, description, url }),
+            contents: await ogImage({
+              title,
+              description,
+              url,
+              art: ogArt(page.path),
+            }),
           });
         }),
       );

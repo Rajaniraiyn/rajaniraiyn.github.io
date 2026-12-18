@@ -51,50 +51,59 @@ function wrap(text: string, columns: number, lines: number) {
   return out;
 }
 
+/** Artwork behind each card (generated with Codex from ogimage.gallery references; no text in it). */
+export type OgArt = "home" | "work" | "open-source" | "writing";
+const artDir = resolve(import.meta.dirname, "../src/assets/og");
+const art = (name: OgArt) =>
+  `data:image/jpeg;base64,${readFileSync(resolve(artDir, `${name}.jpg`)).toString("base64")}`;
+
+// Text sits in the quiet left part of the artwork.
+const COLUMN = 560;
+
 export async function ogImage(page: {
   title: string;
   description: string;
   url: string;
+  art: OgArt;
 }) {
   // Geist Mono advances 0.6em per glyph.
-  // The largest size that keeps a short title on one line.
-  const titleSize = page.title.length * 72 * 0.6 <= WIDTH - PAD * 2 ? 72 : 56;
-  const titleLines = wrap(
-    page.title,
-    Math.floor((WIDTH - PAD * 2) / (titleSize * 0.6)),
-    2,
-  );
-  const descriptionLines = wrap(
-    page.description,
-    Math.floor((WIDTH - PAD * 2) / (28 * 0.6)),
-    4,
-  );
-  const titleTop = 250;
-  const descriptionTop = titleTop + titleLines.length * titleSize * 1.1 + 36;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+  const columns = (size: number) => Math.floor((COLUMN - PAD) / (size * 0.6));
+  // The largest size at which the title fits two lines without cutting a word.
+  const titleSize =
+    [56, 48, 42, 36].find(
+      (size) => wrap(page.title, columns(size), 3).length <= 2,
+    ) ?? 36;
+  const titleLines = wrap(page.title, columns(titleSize), 2);
+  const descriptionLines = wrap(page.description, columns(22), 5);
+  const titleTop = 230;
+  const descriptionTop =
+    titleTop + (titleLines.length - 1) * titleSize * 1.12 + 64;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
   <defs>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1.4" fill="#ffffff" fill-opacity="0.07"/>
-    </pattern>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#050506" stop-opacity="0.92"/>
+      <stop offset="0.42" stop-color="#050506" stop-opacity="0.7"/>
+      <stop offset="0.62" stop-color="#050506" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <rect width="100%" height="100%" fill="#09090b"/>
-  <rect width="100%" height="100%" fill="url(#dots)"/>
-  <path d="M${WIDTH / 2 - 250} 0h500v84a40 40 0 0 1-40 40h-420a40 40 0 0 1-40-40z" fill="#18181b"/>
-  <text x="${WIDTH / 2}" y="80" text-anchor="middle" font-family="Geist Mono" font-size="40" fill="#fafafa" stroke="#fafafa" stroke-width="1.2" letter-spacing="4">RAJANIRAIYN</text>
+  <rect width="100%" height="100%" fill="#050506"/>
+  <image href="${art(page.art)}" width="${WIDTH}" height="${HEIGHT}" preserveAspectRatio="xMidYMid slice"/>
+  <rect width="100%" height="100%" fill="url(#fade)"/>
+  <rect x="${PAD}" y="86" width="28" height="6" rx="3" fill="#ED9069"/>
+  <text x="${PAD + 44}" y="96" font-family="Geist Mono" font-size="24" fill="#d4d4d8" letter-spacing="2">RAJANIRAIYN</text>
   ${titleLines
     .map(
       (line, index) =>
-        `<text x="${PAD}" y="${titleTop + index * titleSize * 1.1}" font-family="Geist Mono" font-size="${titleSize}" fill="#fafafa" stroke="#fafafa" stroke-width="2">${escape(line.toUpperCase())}</text>`,
+        `<text x="${PAD}" y="${titleTop + index * titleSize * 1.12}" font-family="Geist Mono" font-size="${titleSize}" fill="#fafafa" stroke="#fafafa" stroke-width="1.6">${escape(line)}</text>`,
     )
     .join("\n  ")}
   ${descriptionLines
     .map(
       (line, index) =>
-        `<text x="${PAD}" y="${descriptionTop + index * 40}" font-family="Geist Mono" font-size="28" fill="#a1a1aa">${escape(line)}</text>`,
+        `<text x="${PAD}" y="${descriptionTop + index * 33}" font-family="Geist Mono" font-size="22" fill="#a1a1aa">${escape(line)}</text>`,
     )
     .join("\n  ")}
-  <rect x="${PAD}" y="${HEIGHT - 92}" width="${WIDTH - PAD * 2}" height="1" fill="#27272a"/>
-  <text x="${PAD}" y="${HEIGHT - 50}" font-family="Geist Mono" font-size="24" fill="#71717a">${escape(page.url)}</text>
+  <text x="${PAD}" y="${HEIGHT - 64}" font-family="Geist Mono" font-size="22" fill="#71717a">${escape(page.url)}</text>
 </svg>`;
   const resvg = new Resvg(svg, {
     font: {
