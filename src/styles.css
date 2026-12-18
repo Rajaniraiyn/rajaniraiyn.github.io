@@ -9,6 +9,23 @@
   ::backdrop {
     border: 0 solid;
   }
+
+  /* UA form chrome off (Preflight is not used). Here, below ui-sdk, so its controls keep their
+     own padding and backgrounds; in the base layer these would override every ui-sdk button. */
+  :where(input, button, textarea, select) {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where(button) {
+    background: transparent;
+    padding: 0;
+    text-align: inherit;
+  }
+
+  :where(dialog) {
+    color: inherit;
+  }
 }
 
 @import "@ui-sdk/core/web.css";
@@ -161,23 +178,6 @@
 
   :where(img, video) {
     block-size: auto;
-  }
-
-  :where(input, button, textarea, select) {
-    font: inherit;
-    color: inherit;
-  }
-
-  /* Reset default UA button chrome (preflight is intentionally disabled). */
-  :where(button) {
-    background: transparent;
-    border: 0;
-    padding: 0;
-    text-align: inherit;
-  }
-
-  :where(dialog) {
-    color: inherit;
   }
 
   :where([data-prose] h1) {

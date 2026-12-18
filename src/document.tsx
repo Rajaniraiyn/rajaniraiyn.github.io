@@ -13,6 +13,12 @@ export default function Document(props: ParentProps) {
           {isServer && (
             <>
               <meta charset="utf-8" />
+              {/* Fixes the cascade layer order before any CSS. ui-sdk prepends its runtime styles to
+                  <head>, after the last style whose id starts with "ui-sdk-": this one. Without it,
+                  that injected `@layer ui-sdk` would come first and rank below the site's reset. */}
+              <style id="ui-sdk-layer-order">
+                {"@layer properties, reset, ui-sdk, theme, base, utilities;"}
+              </style>
               <meta
                 name="viewport"
                 content="width=device-width, initial-scale=1, viewport-fit=cover"
