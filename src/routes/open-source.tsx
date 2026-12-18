@@ -74,7 +74,7 @@ export default function OpenSource() {
                       href={pullsUrl(repo.name)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="flex items-baseline justify-between gap-2 font-medium hover:underline @lg:justify-start"
+                      class="flex min-h-6 items-baseline justify-between gap-2 font-medium hover:underline @lg:justify-start"
                     >
                       <span class="truncate">{repo.name}</span>
                       <span class="shrink-0 text-xs text-muted-foreground tabular-nums">

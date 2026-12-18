@@ -63,7 +63,7 @@ export default function Writing() {
           </div>
           <a
             href={`${import.meta.env.BASE_URL}writing/feed.xml`}
-            class="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+            class="inline-flex min-h-6 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
           >
             <Icon name="rss" class="size-3.5" />
             Feed

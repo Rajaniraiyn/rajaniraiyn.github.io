@@ -95,7 +95,7 @@ export default function WorkPage() {
                 href={work().companyUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-0.5 text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
+                class="inline-flex min-h-6 items-center gap-0.5 text-xs text-muted-foreground underline decoration-border underline-offset-4 hover:text-foreground"
               >
                 Visit
                 <Icon name="arrow-up-right" class="size-3" />

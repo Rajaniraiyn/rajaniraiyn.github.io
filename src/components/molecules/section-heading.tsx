@@ -25,7 +25,7 @@ export function SectionHeading(props: {
           {(more) => (
             <a
               href={more().href}
-              class="group inline-flex shrink-0 items-center gap-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
+              class="group inline-flex min-h-6 shrink-0 items-center gap-0.5 text-xs font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
             >
               {more().label}
               <Icon
