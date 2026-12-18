@@ -1,6 +1,8 @@
-// Snapshots public GitHub repos and merged upstream PRs into `src/data/open-source.json` for the
-// /open-source page, so the build never calls GitHub. Needs the GitHub CLI, signed in:
-// `bun run sync:open-source`. Lists below keep out employer work, forks and trivial repos.
+// Snapshots public GitHub repos into `src/data/open-source.json` and every merged PR in other
+// people's public repos into `src/data/upstream.json`, so the build never calls GitHub. Needs the
+// GitHub CLI, signed in (or GH_TOKEN in CI): `bun run sync:open-source`. The lists below keep out
+// employer work, forks and trivial repos; the one employer repo that is public open source is
+// fetched on its own and tagged, so pages can show it apart from community contributions.
 import { $ } from "bun";
 import { resolve } from "node:path";
 
@@ -13,6 +15,10 @@ const NOT_UPSTREAM = [
   USER,
   "arut-land",
 ];
+// Employer repos that are public open source: shown, but tagged with the employer.
+const EMPLOYER_OSS: Record<string, string> = {
+  "abacusai/abacusai-bot": "Abacus.AI",
+};
 // Toy repos of friends and course projects: real PRs, but not worth a visitor's attention.
 const SKIP_UPSTREAM = new Set([
   "Teejaswan/spreadsheet",
@@ -76,43 +82,67 @@ const repos = (
   }))
   .sort((a, b) => b.stars - a.stars || b.updated.localeCompare(a.updated));
 
-const query = `author:${USER} is:pr is:merged ${NOT_UPSTREAM.map((owner) => `-user:${owner}`).join(" ")}`;
-const search =
-  await $`gh api graphql --paginate -f q=${query} -f query=${"query($q:String!,$endCursor:String){search(query:$q,type:ISSUE,first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number title url mergedAt repository{nameWithOwner isPrivate}}}}}"} --jq ${".data.search.nodes[]"}`.text();
-
 type Pull = {
   number: number;
   title: string;
   url: string;
   mergedAt: string;
+  additions: number;
+  deletions: number;
+  commits: { totalCount: number };
   repository: { nameWithOwner: string; isPrivate: boolean };
 };
-const byRepo = new Map<string, Pull[]>();
-for (const line of search.trim().split("\n")) {
-  const pull = JSON.parse(line) as Pull;
-  const repo = pull.repository.nameWithOwner;
-  if (pull.repository.isPrivate || SKIP_UPSTREAM.has(repo)) continue;
-  byRepo.set(repo, [...(byRepo.get(repo) ?? []), pull]);
-}
-const upstream = [...byRepo]
-  .map(([repo, pulls]) => ({
-    repo,
-    merged: pulls.length,
-    latest: pulls
-      .map((pull) => pull.mergedAt.slice(0, 10))
-      .sort()
-      .at(-1)!,
-    // Several PRs: the author-filtered list. One: the PR itself.
-    url:
-      pulls.length > 1
-        ? `https://github.com/${repo}/pulls?q=${encodeURIComponent(`is:pr author:${USER} is:merged`)}`
-        : pulls[0]!.url,
-    title: pulls.length === 1 ? tidy(pulls[0]!.title) : null,
-  }))
-  .sort((a, b) => b.merged - a.merged || b.latest.localeCompare(a.latest));
+
+const searchPulls = async (query: string) => {
+  const lines =
+    await $`gh api graphql --paginate -f q=${query} -f query=${"query($q:String!,$endCursor:String){search(query:$q,type:ISSUE,first:100,after:$endCursor){pageInfo{hasNextPage endCursor} nodes{... on PullRequest{number title url mergedAt additions deletions commits{totalCount} repository{nameWithOwner isPrivate}}}}}"} --jq ${".data.search.nodes[]"}`.text();
+  return lines
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as Pull);
+};
+
+const found = [
+  ...(await searchPulls(
+    `author:${USER} is:pr is:merged ${NOT_UPSTREAM.map((owner) => `-user:${owner}`).join(" ")}`,
+  )),
+  ...(
+    await Promise.all(
+      Object.keys(EMPLOYER_OSS).map((repo) =>
+        searchPulls(`author:${USER} is:pr is:merged repo:${repo}`),
+      ),
+    )
+  ).flat(),
+];
+const pulls = found
+  .filter(
+    (pull) =>
+      !pull.repository.isPrivate &&
+      !SKIP_UPSTREAM.has(pull.repository.nameWithOwner),
+  )
+  .map((pull) => {
+    const repo = pull.repository.nameWithOwner;
+    return {
+      repo,
+      number: pull.number,
+      title: tidy(pull.title),
+      url: pull.url,
+      merged: pull.mergedAt.slice(0, 10),
+      additions: pull.additions,
+      deletions: pull.deletions,
+      commits: pull.commits.totalCount,
+      ...(EMPLOYER_OSS[repo] ? { employer: EMPLOYER_OSS[repo] } : {}),
+    };
+  })
+  .sort((a, b) => a.repo.localeCompare(b.repo) || a.number - b.number);
 
 await Bun.write(
   resolve(import.meta.dir, "../src/data/open-source.json"),
-  `${JSON.stringify({ syncedAt: new Date().toISOString().slice(0, 10), repos, upstream }, null, 2)}\n`,
+  `${JSON.stringify({ syncedAt: new Date().toISOString().slice(0, 10), repos }, null, 2)}\n`,
 );
-console.log(`${repos.length} repos, ${upstream.length} upstream repos`);
+await Bun.write(
+  resolve(import.meta.dir, "../src/data/upstream.json"),
+  `${JSON.stringify({ syncedAt: new Date().toISOString().slice(0, 10), pulls }, null, 1)}\n`,
+);
+console.log(`${repos.length} repos, ${pulls.length} upstream PRs`);

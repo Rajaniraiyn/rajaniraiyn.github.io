@@ -80,6 +80,11 @@
   --ui-level-2: color-mix(in oklab, var(--ui-foreground) 42%, transparent);
   --ui-level-3: color-mix(in oklab, var(--ui-foreground) 66%, transparent);
   --ui-level-4: var(--ui-foreground);
+  /* Employer open source in the upstream treemap: a muted blue, apart from community work. */
+  --ui-employer: light-dark(
+    oklch(0.55 0.09 250 / 0.22),
+    oklch(0.72 0.08 250 / 0.2)
+  );
 }
 
 @theme inline {
@@ -109,6 +114,7 @@
   --color-level-2: var(--ui-level-2);
   --color-level-3: var(--ui-level-3);
   --color-level-4: var(--ui-level-4);
+  --color-employer: var(--ui-employer);
 }
 
 @layer base {
