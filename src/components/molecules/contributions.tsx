@@ -36,14 +36,14 @@ function weeks() {
   );
 }
 
+const monthName = new Intl.DateTimeFormat("en", {
+  month: "short",
+  timeZone: "UTC",
+});
+/** The month a week starts, labelled over the week holding its first day. */
 const month = (week: (Day | null)[]) => {
   const first = week.find((day) => day?.date.endsWith("-01"));
-  return first
-    ? new Date(`${first.date}T00:00:00Z`).toLocaleString("en", {
-        month: "short",
-        timeZone: "UTC",
-      })
-    : "";
+  return first ? monthName.format(new Date(`${first.date}T00:00:00Z`)) : "";
 };
 
 /**
@@ -60,12 +60,12 @@ export function Contributions() {
           role="img"
           {...platform("grass")}
           aria-label={`${total} GitHub contributions in the last year`}
-          class="grid w-full min-w-fit grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-[3px] [grid-auto-columns:minmax(0.5625rem,1fr)] [grid-template-columns:auto]"
+          class="grid w-full min-w-fit grid-flow-col grid-rows-[auto_repeat(7,auto)] gap-(--gap) [--cell:0.5625rem] [--gap:3px] [grid-auto-columns:minmax(var(--cell),1fr)] [grid-template-columns:auto]"
         >
           <span />
           <For each={["Mon", "", "Wed", "", "Fri", "", ""]}>
             {(label) => (
-              <span class="pr-1 text-[0.625rem] leading-[0.6rem] text-muted-foreground">
+              <span class="flex items-center pr-1 text-[0.625rem] leading-none text-muted-foreground">
                 {label}
               </span>
             )}
