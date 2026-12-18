@@ -33,7 +33,8 @@ export function ButtonLink(
   return (
     <Button
       {...omit(props, "href")}
-      render={(part) => <a {...part} href={props.href} />}
+      // Omit `type`: ui-sdk's button defaults to `type="button"` during SSR before binding detects `<a>`.
+      render={(part) => <a {...omit(part, "type")} href={props.href} />}
     />
   );
 }

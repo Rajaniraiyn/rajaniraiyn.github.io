@@ -22,6 +22,10 @@ const target = getCompatibleVersions()
       (browser === "safari_ios" ? "ios" : browser) + version,
   );
 
+// Pages rendered with `<time datetime="YYYY-MM-DD">` (blog posts) feed `lastmod` into the sitemap.
+const postDate = (html: string) =>
+  /<time\b[^>]*\bdatetime="(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
+
 export default defineConfig({
   base: homepage.pathname,
   build: { target },
@@ -29,7 +33,9 @@ export default defineConfig({
   // ui-sdk: a pre-bundled core is a second copy, and its components throw in dev.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
   plugins: [
-    tailwind(),
+    // Vite 8 already minifies and vendor-prefixes CSS with Lightning CSS using `build.target`;
+    // skipping Tailwind's own Lightning CSS passes avoids triple-prefixed declarations and redundant work.
+    tailwind({ optimize: false }),
     mdx(),
     cn({ stylesheet: "src/styles.css" }),
     solid({
@@ -38,6 +44,8 @@ export default defineConfig({
         app: "src/app.tsx",
         document: "src/document.tsx",
         renderMode: "async",
+        // Prerendered HTML stays on screen if a client error happens, instead of the generated catch-all message.
+        productionErrorBoundary: false,
       },
       ssr: true,
       extensions: [".mdx"],
@@ -49,10 +57,17 @@ export default defineConfig({
     prerender({
       mode: "static",
       // GitHub Pages serves /404.html for any unknown path.
-      pages: ["/", "/blog", { path: "/404", filename: "404.html" }],
+      pages: ["/", "/feed", { path: "/404", filename: "404.html" }],
       integrations: [
         criticalStyles(),
-        sitemap({ hostname: homepage.origin }),
+        sitemap({
+          hostname: homepage.origin,
+          trailingSlash: true,
+          entry(page) {
+            const lastmod = postDate(page.html);
+            return lastmod ? { lastmod } : undefined;
+          },
+        }),
         markdown(),
         {
           name: "robots",
@@ -116,11 +131,17 @@ function markdown(): PrerenderIntegration {
             filename: url.slice(homepage.pathname.length),
             contents: content,
           });
+          // Strip mdream's nested YAML frontmatter before handing to llms-txt, which parses
+          // frontmatter naively line-by-line and synthesizes its own clean flat frontmatter.
+          const body = content.replace(/^---\n[\s\S]*?\n---\n*/, "");
           return {
             url,
-            content,
+            content: body,
             title: head["og:title"] ?? page.path,
-            metadata: head.description ? { description: head.description } : {},
+            metadata: {
+              ...(head.description ? { description: head.description } : {}),
+              ...(head.author ? { author: head.author } : {}),
+            },
           };
         });
       const { llmsTxt, llmsFullTxt } = await generateLlmsTxtArtifacts({

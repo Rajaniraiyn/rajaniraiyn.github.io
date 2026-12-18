@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#2c4f7c"/><text x="16" y="22" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">R</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="8.5" fill="#03010b"/>
+  <path fill="#fdf9f3" fill-rule="evenodd" d="M7.27 7H18.1C21.48 7 24.18 9.7 24.18 13.12C24.18 15.96 22.25 18.24 19.3 18.96L24.53 25.24H18.73L13.81 19.36H8.62V25.24H7.27ZM11.8 11.24V15.08H17.44A1.92 1.92 0 0 0 17.44 11.24Z"/>
+  <path fill="#ffab00" d="M8.62 18.56 15.32 25.24H8.62Z"/>
+</svg>

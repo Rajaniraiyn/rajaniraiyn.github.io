@@ -1,6 +1,7 @@
 @layer ui-sdk, theme, base, utilities;
 
 @import "./tailwind.css";
+@import "./motion.css";
 
 :root {
   --ui-background: light-dark(var(--color-white), var(--color-neutral-950));
@@ -8,7 +9,7 @@
     var(--color-neutral-950),
     var(--color-neutral-50)
   );
-  --ui-muted: light-dark(var(--color-neutral-100), var(--color-neutral-800));
+  --ui-muted: light-dark(var(--color-neutral-100), var(--color-neutral-900));
   --ui-muted-foreground: light-dark(
     var(--color-neutral-500),
     var(--color-neutral-400)
@@ -36,6 +37,8 @@
 @layer base {
   :root {
     color-scheme: light dark;
+    /* Account for the sticky header height so focused controls aren't obscured (WCAG 2.4.11). */
+    scroll-padding-top: 4.5rem;
   }
 
   body {
@@ -80,9 +83,42 @@
     color: inherit;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-      navigation: auto;
-    }
+  /* Reset default UA button chrome (preflight is intentionally disabled). */
+  :where(button) {
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+
+  :where(article h1) {
+    margin: 0;
+    font-size: 1.875rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  :where(article h2) {
+    margin: 1.25rem 0 0;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+
+  :where(article p, article ol, article ul) {
+    margin: 0;
+  }
+
+  :where(article ol, article ul) {
+    padding-inline-start: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  :where(article code) {
+    background: var(--ui-muted);
+    border-radius: var(--radius-sm);
+    padding: 0.1em 0.35em;
+    font-size: 0.875em;
   }
 }

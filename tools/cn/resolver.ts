@@ -14,6 +14,12 @@ import webref from "@webref/css/css.json" with { type: "json" };
 
 const MAX_CONDITIONS = 5;
 
+class TooManyBranches extends Error {}
+
+type Tree =
+  | { kind: "leaf"; classes: string[] }
+  | { kind: "branch"; test: Span; yes: Tree; no: Tree };
+
 type Span = { readonly start: number; readonly end: number };
 type Path = readonly { test: Span; on: boolean }[];
 type Opaque = { kind: "opaque"; node: Span; path: Path; property?: true };
@@ -315,16 +321,15 @@ function transformCode(
   };
 
   const emit = (at: Span, slots: Slot[], cn?: string) => {
-    const conditions: Span[] = [];
-    const opaque: Opaque[] = [];
+    // Collects all static classes reachable in the tree (used for warning / conflict checks).
     const statics = new Set<string>();
+    const opaque: Opaque[] = [];
     const collect = (list: Slot[]) => {
       for (const slot of list) {
         if (slot.kind === "static")
           for (const name of slot.classes) statics.add(name);
         else if (slot.kind === "opaque") opaque.push(slot);
         else {
-          conditions.push(slot.test);
           collect(slot.yes);
           collect(slot.no);
         }
@@ -332,19 +337,48 @@ function transformCode(
     };
     collect(slots);
     const all = [...statics];
-    const classesFor = (mask: number, list = slots): string[] =>
-      list.flatMap((slot) =>
-        slot.kind === "static"
-          ? slot.classes
-          : slot.kind === "opaque"
-            ? []
-            : classesFor(
-                mask,
-                (mask >> conditions.indexOf(slot.test)) & 1
-                  ? slot.yes
-                  : slot.no,
-              ),
+
+    // Check total expanded leaves (rather than raw condition count) so mutually exclusive
+    // variant chains (`a ? x : b ? y : ...`) stay linear while intersecting toggles still cap at 2^MAX_CONDITIONS.
+    const maxLeaves = 1 << MAX_CONDITIONS;
+    let leafCount = 0;
+    let conflicts = false;
+    const build = (list: readonly Slot[], acc: string[]): Tree => {
+      for (let i = 0; i < list.length; i++) {
+        const slot = list[i]!;
+        if (slot.kind === "static") {
+          acc = acc.concat(slot.classes);
+        } else if (slot.kind === "choice") {
+          const rest = list.slice(i + 1);
+          const yes = build([...slot.yes, ...rest], acc);
+          const no = build([...slot.no, ...rest], acc);
+          return sameTree(yes, no)
+            ? yes
+            : { kind: "branch", test: slot.test, yes, no };
+        }
+      }
+      if (++leafCount > maxLeaves) throw new TooManyBranches();
+      const resolved = resolve(acc);
+      if (resolved.join(" ") !== [...new Set(acc)].join(" ")) conflicts = true;
+      return { kind: "leaf", classes: resolved };
+    };
+
+    const sameTree = (a: Tree, b: Tree): boolean => {
+      if (a.kind !== b.kind) return false;
+      if (a.kind === "leaf" && b.kind === "leaf")
+        return (
+          a.classes.length === b.classes.length &&
+          a.classes.every((name, i) => name === b.classes[i])
+        );
+      return (
+        a.kind === "branch" &&
+        b.kind === "branch" &&
+        text(a.test) === text(b.test) &&
+        sameTree(a.yes, b.yes) &&
+        sameTree(a.no, b.no)
       );
+    };
+
     const unseen = opaque.map(({ node, path, property }) => {
       const value = property ? `{ ${text(node)} }` : text(node);
       if (!path.length) return value;
@@ -358,8 +392,12 @@ function transformCode(
         `${where(at)}: can't check ${opaque.map(({ node }) => text(node)).join(", ")} for conflicts with this element's own utilities; put the element's look in @layer components instead`,
       );
 
-    if (conditions.length > MAX_CONDITIONS) {
-      // Too many combinations for a table: fine unless something would need merging.
+    let tree: Tree;
+    try {
+      tree = build(slots, []);
+    } catch (error) {
+      if (!(error instanceof TooManyBranches)) throw error;
+      // Too many combinations to expand: fine unless something would need merging.
       if (
         all.some((a, i) =>
           all
@@ -370,27 +408,52 @@ function transformCode(
         )
       )
         throw new Error(
-          `${where(at)}: ${conditions.length} class conditions (max ${MAX_CONDITIONS}) to resolve at build time; use state variants (data-*: / aria-*:) instead`,
+          `${where(at)}: too many class combinations (max ${maxLeaves}) to resolve at build time; use state variants (data-*: / aria-*:) instead`,
         );
       return;
     }
-    const table = Array.from({ length: 2 ** conditions.length }, (_, mask) =>
-      resolve(classesFor(mask)).join(" "),
-    );
-    const conflicts = table.some(
-      (entry, mask) => entry !== [...new Set(classesFor(mask))].join(" "),
-    );
+
     if (
       !conflicts &&
-      (cn === undefined || (!conditions.length && opaque.length))
+      (cn === undefined || (tree.kind === "leaf" && opaque.length))
     )
       return;
-    const index = conditions
-      .map((test, bit) => `((${text(test)}) ? ${1 << bit} : 0)`)
-      .join(" | ");
-    const lookup = conditions.length
-      ? `${JSON.stringify(table)}[${index}]`
-      : JSON.stringify(table[0]);
+
+    // Factor out common prefix tokens shared by every leaf so base utilities
+    // aren't duplicated across branches.
+    const allLeaves = (node: Tree): string[][] =>
+      node.kind === "leaf"
+        ? [node.classes]
+        : [...allLeaves(node.yes), ...allLeaves(node.no)];
+    const leafLists = allLeaves(tree);
+    let prefixLen = 0;
+    if (leafLists.length > 1) {
+      const first = leafLists[0]!;
+      while (
+        prefixLen < first.length &&
+        leafLists.every((list) => list[prefixLen] === first[prefixLen])
+      )
+        prefixLen++;
+    }
+    const prefix = prefixLen ? leafLists[0]!.slice(0, prefixLen).join(" ") : "";
+    const leadingSpace =
+      prefix.length > 0 && leafLists.some((list) => list.length === prefixLen);
+
+    const renderTree = (node: Tree): string => {
+      if (node.kind === "leaf") {
+        const rest = node.classes.slice(prefixLen).join(" ");
+        return JSON.stringify(leadingSpace && rest ? ` ${rest}` : rest);
+      }
+      return `((${text(node.test)}) ? ${renderTree(node.yes)} : ${renderTree(node.no)})`;
+    };
+
+    const lookup =
+      tree.kind === "leaf"
+        ? JSON.stringify(tree.classes.join(" "))
+        : prefix
+          ? `(${JSON.stringify(leadingSpace ? prefix : `${prefix} `)} + ${renderTree(tree)})`
+          : renderTree(tree);
+
     const args = [lookup, ...unseen].join(", ");
     out.overwrite(
       at.start,

@@ -103,3 +103,19 @@ test("back runs inside a view transition, without undoing the step", async () =>
   expect(history.length).toBe(length);
   expect(location.pathname).toBe("/");
 });
+
+test("same-page navigation differing only by trailing slash skips view transition", async () => {
+  history.replaceState(null, "", "/next/");
+  const { page, navigate } = app(browserHistory());
+  let started = false;
+  Object.assign(document, {
+    startViewTransition() {
+      started = true;
+      return { updateCallbackDone: Promise.resolve() };
+    },
+  });
+  navigate("/next");
+  await tick();
+  expect(started).toBe(false);
+  expect(page.textContent).toBe("Next");
+});

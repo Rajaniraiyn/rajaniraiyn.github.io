@@ -38,16 +38,16 @@ test("conflict-free attributes are left untouched", () => {
   ).toBeNull();
 });
 
-test("conflicting conditions become a precomputed lookup", () => {
+test("conflicting conditions become a precomputed decision tree", () => {
   expect(run(`<div class={["p-2", { "p-4": big() }]} />`).code).toContain(
-    `class={["p-2","p-4"][((big()) ? 1 : 0)]}`,
+    `class={((big()) ? "p-4" : "p-2")}`,
   );
   expect(run(`<div class={["px-4 text-sm", on && "p-2"]} />`).code).toContain(
-    `["px-4 text-sm","text-sm p-2"][((on) ? 1 : 0)]`,
+    `((on) ? "text-sm p-2" : "px-4 text-sm")`,
   );
   const two = run(`<div class={["p-1", { "p-2": a(), "p-3": b() }]} />`).code;
   expect(two).toContain(
-    `["p-1","p-2","p-3","p-3"][((a()) ? 1 : 0) | ((b()) ? 2 : 0)]`,
+    `((a()) ? ((b()) ? "p-3" : "p-2") : ((b()) ? "p-3" : "p-1"))`,
   );
 });
 
@@ -59,19 +59,17 @@ test("static conflicts are resolved and reported", () => {
 
 test("classes it can't see are kept, and flagged next to the element's own utilities", () => {
   const result = run(`<div class={["p-2", { "p-4": big() }, props.class]} />`);
-  expect(result.code).toContain(
-    `[["p-2","p-4"][((big()) ? 1 : 0)], props.class]`,
-  );
+  expect(result.code).toContain(`[((big()) ? "p-4" : "p-2"), props.class]`);
   expect(result.warnings[0]).toContain("can't check props.class");
   expect(run(`<div class={["card", props.class]} />`).warnings).toEqual([]);
 });
 
-test("too many conditions is an error", () => {
+test("too many combinations is an error", () => {
   expect(() =>
     run(
       `<div class={{ "p-1": a, "p-2": b, "p-3": c, "p-4": d, "p-5": e, "p-6": f }} />`,
     ),
-  ).toThrow("6 class conditions");
+  ).toThrow("too many class combinations");
 });
 
 const withCn = (body: string, imported = "cn") =>
@@ -85,18 +83,16 @@ test("cn() calls are precomputed, including conflicts", () => {
     `const a = "p-4 m-1";`,
   );
   expect(withCn(`const a = cn("p-2", big() && "p-4");`).code).toContain(
-    `const a = ["p-2","p-4"][((big()) ? 1 : 0)];`,
+    `const a = ((big()) ? "p-4" : "p-2");`,
   );
   expect(withCn(`const a = cn("p-2", { "m-1": on() });`).code).toContain(
-    `const a = ["p-2","p-2 m-1"][((on()) ? 1 : 0)];`,
+    `const a = ("p-2" + ((on()) ? " m-1" : ""));`,
   );
 });
 
 test("cn() keeps a runtime join only for what it can't see", () => {
   const result = withCn(`const a = cn("p-2", big() && "p-4", props.class);`);
-  expect(result.code).toContain(
-    `cn(["p-2","p-4"][((big()) ? 1 : 0)], props.class)`,
-  );
+  expect(result.code).toContain(`cn(((big()) ? "p-4" : "p-2"), props.class)`);
   expect(result.warnings[0]).toContain("can't check props.class");
   expect(withCn(`const a = cn("card", props.class);`).code).toBeNull();
 });
@@ -105,7 +101,7 @@ test("cn() inside ui-sdk class functions reads the component's state", () => {
   expect(
     withCn(`<Toggle class={(state) => cn("p-2", state.pressed && "p-4")} />;`)
       .code,
-  ).toContain(`class={(state) => ["p-2","p-4"][((state.pressed) ? 1 : 0)]}`);
+  ).toContain(`class={(state) => ((state.pressed) ? "p-4" : "p-2")}`);
 });
 
 test("only the imported cn is precomputed, under any local name", () => {
@@ -119,7 +115,35 @@ test("only the imported cn is precomputed, under any local name", () => {
 test("cn() nested in a class array is precomputed first", () => {
   expect(
     withCn(`<div class={["m-1", cn("p-2", big() && "p-4")]} />;`).code,
-  ).toContain(`class={["m-1", ["p-2","p-4"][((big()) ? 1 : 0)]]}`);
+  ).toContain(`class={["m-1", ((big()) ? "p-4" : "p-2")]}`);
+});
+
+test("short-circuits nested conditions, factors shared prefix, and handles long variant chains", () => {
+  // Inner condition must only run when the outer condition holds.
+  const nested = withCn(
+    `const a = cn("p-2", user ? (user.active ? "p-4" : "p-6") : "p-8");`,
+  ).code!;
+  expect(nested).toContain(
+    `const a = ((user) ? ((user.active) ? "p-4" : "p-6") : "p-8");`,
+  );
+  const evalNested = new Function(
+    "user",
+    nested.replace(/^import.*\n/, "") + " return a;",
+  );
+  expect(evalNested(undefined)).toBe("p-8");
+  expect(evalNested({ active: false })).toBe("p-6");
+  expect(evalNested({ active: true })).toBe("p-4");
+
+  // Shared base classes are emitted once, not duplicated per variant.
+  const variants = withCn(
+    `const a = cn("flex items-center", v === "a" ? "p-1" : v === "b" ? "p-2" : v === "c" ? "p-3" : v === "d" ? "p-4" : v === "e" ? "p-5" : v === "f" ? "p-6" : "p-7");`,
+  ).code!;
+  expect(variants.match(/flex items-center/g)).toHaveLength(1);
+
+  // A later static class overriding an earlier condition collapses to a string.
+  expect(withCn(`const a = cn("p-2", cond && "p-4", "p-2");`).code).toContain(
+    `const a = "p-2";`,
+  );
 });
 
 test("edge cases: variants, arbitrary values, important, logical properties", () => {
@@ -159,31 +183,27 @@ test("edge cases: variants, arbitrary values, important, logical properties", ()
 test("edge cases: expressions", () => {
   expect(
     withCn(`const a = cn("p-2", x ? ["m-1", { "p-4": y }] : "p-3");`).code,
-  ).toContain(
-    `["p-3","p-2 m-1","p-3","m-1 p-4"][((x) ? 1 : 0) | ((y) ? 2 : 0)]`,
-  );
+  ).toContain(`((x) ? ((y) ? "m-1 p-4" : "p-2 m-1") : "p-3")`);
   expect(
     withCn(`const a = cn("p-2", 1, 0, false, null, true, ("m-1" as string));`)
       .code,
   ).toContain(`const a = "p-2 1 m-1";`);
   expect(
     withCn(`const a = cn("p-2", x ? props.class : "p-4");`).code,
-  ).toContain(
-    `cn(["p-4","p-2"][((x) ? 1 : 0)], ((x)) ? props.class : undefined)`,
-  );
+  ).toContain(`cn(((x) ? "p-2" : "p-4"), ((x)) ? props.class : undefined)`);
   expect(withCn(`const a = cn({ ...rest, "p-4": on });`).code).toContain(
-    `cn(["","p-4"][((on) ? 1 : 0)], { ...rest })`,
+    `cn(((on) ? "p-4" : ""), { ...rest })`,
   );
 });
 
 test("compiled MDX output and non-ASCII source", () => {
   const mdx = `import { cn } from "@site/cn";\nexport default () => <p class={["p-2", { "p-4": big }]}>é</p>;`;
   expect(resolver.transform(mdx, "/x/post.mdx?pick=$css").code).toContain(
-    `["p-2","p-4"][((big) ? 1 : 0)]`,
+    `((big) ? "p-4" : "p-2")`,
   );
   const unicode = `const é = "ü";\nexport const x = <div class={["p-2", { "p-4": on }]} />;`;
   expect(resolver.transform(unicode, "u.tsx").code).toContain(
-    `const é = "ü";\nexport const x = <div class={["p-2","p-4"][((on) ? 1 : 0)]} />;`,
+    `const é = "ü";\nexport const x = <div class={((on) ? "p-4" : "p-2")} />;`,
   );
 });
 
@@ -191,11 +211,11 @@ test("object members it can't read stay valid one-member objects", () => {
   const source = `const a = cn("p-2", { [k]: on, get g() { return 1; }, m() {}, "p-4": big });`;
   const { code } = withCn(source);
   expect(code).toContain(
-    `cn(["p-2","p-4"][((big) ? 1 : 0)], { [k]: on }, { get g() { return 1; } }, { m() {} })`,
+    `cn(((big) ? "p-4" : "p-2"), { [k]: on }, { get g() { return 1; } }, { m() {} })`,
   );
   expect(parseSync("x.tsx", code!).errors).toEqual([]);
   const jsx = run(`<div class={["p-2", { [k]: on, "p-4": big }]} />`).code;
-  expect(jsx).toContain(`[["p-2","p-4"][((big) ? 1 : 0)], { [k]: on }]`);
+  expect(jsx).toContain(`[((big) ? "p-4" : "p-2"), { [k]: on }]`);
   expect(parseSync("x.tsx", jsx!).errors).toEqual([]);
 });
 
@@ -206,7 +226,7 @@ test("classes in every branch of nested conditions are checked", () => {
   ).toContain("can't check props.class");
   expect(() =>
     withCn(
-      `const a = cn(x ? (y ? "card" : "p-2") : "card", a && "card", b && "card", c && "card", e && "p-4");`,
+      `const a = cn(x ? (y ? "card" : "p-2") : "card", a && "card", b && "card", c && "card", d && "card", e && "p-4");`,
     ),
-  ).toThrow("6 class conditions");
+  ).toThrow("too many class combinations");
 });

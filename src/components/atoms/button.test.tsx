@@ -34,10 +34,11 @@ test("variants swap their classes, resolved at build time", () => {
   expect(button.className).not.toContain("bg-primary");
 });
 
-test("rendered as a link, it stays a link", () => {
-  const page = mount(() => <ButtonLink href="/blog">Blog</ButtonLink>);
-  const link = getByRole(page, "link", { name: "Blog" });
-  expect(link.getAttribute("href")).toBe("/blog");
+test("rendered as a link, it stays a link without a button type", () => {
+  const page = mount(() => <ButtonLink href="/feed">Feed</ButtonLink>);
+  const link = getByRole(page, "link", { name: "Feed" });
+  expect(link.getAttribute("href")).toBe("/feed");
+  expect(link.hasAttribute("type")).toBe(false);
   expect(link.className).toContain("inline-flex");
 });
 

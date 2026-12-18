@@ -2,7 +2,11 @@
 bun = true
 
 [fmt]
-ignorePatterns = ["src/file-routes.d.ts", ".claude/skills/"]
+ignorePatterns = [
+  "src/file-routes.d.ts",
+  "src/data/synced.json",
+  ".claude/skills/",
+]
 
 [test]
 preload = ["./test/preload.ts"]

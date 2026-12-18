@@ -41,28 +41,22 @@ declare module "virtual:file-routes" {
       $$route: FileRouteEagerRef<Pick<typeof import("./routes/[...404]"), Extract<"route", keyof typeof import("./routes/[...404]")>>>;
     },
     {
-      path: "/blog/(post)";
+      path: "/feed/(post)";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/blog/(post)"), Extract<"default", keyof typeof import("./routes/blog/(post)")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/(post)"), Extract<"default", keyof typeof import("./routes/feed/(post)")>>>;
       $$route?: undefined;
     },
     {
-      path: "/blog/(post)/hello-world";
+      path: "/feed/(post)/harness-over-prompts";
       page: true;
       $component: FileRouteLazyRef;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/blog/(post)/hello-world.mdx"), Extract<"route", keyof typeof import("./routes/blog/(post)/hello-world.mdx")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/feed/(post)/harness-over-prompts.mdx")>>>;
     },
     {
-      path: "/blog/(post)/second-post";
+      path: "/feed/";
       page: true;
-      $component: FileRouteLazyRef;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/blog/(post)/second-post.mdx"), Extract<"route", keyof typeof import("./routes/blog/(post)/second-post.mdx")>>>;
-    },
-    {
-      path: "/blog/";
-      page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/blog/index"), Extract<"default", keyof typeof import("./routes/blog/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/blog/index"), Extract<"route", keyof typeof import("./routes/blog/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/index"), Extract<"default", keyof typeof import("./routes/feed/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/index"), Extract<"route", keyof typeof import("./routes/feed/index")>>>;
     },
     {
       path: "/";
@@ -92,34 +86,26 @@ declare module "virtual:file-routes" {
       children?: undefined;
     },
     {
-      path: "/blog/";
-      id: "/blog/";
+      path: "/feed/";
+      id: "/feed/";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/blog/index"), Extract<"default", keyof typeof import("./routes/blog/index")>>>;
-      $$route: FileRouteEagerRef<Pick<typeof import("./routes/blog/index"), Extract<"route", keyof typeof import("./routes/blog/index")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/index"), Extract<"default", keyof typeof import("./routes/feed/index")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/index"), Extract<"route", keyof typeof import("./routes/feed/index")>>>;
       children?: undefined;
     },
     {
-      path: "/blog/";
-      id: "/blog/(post)";
+      path: "/feed/";
+      id: "/feed/(post)";
       page: true;
-      $component: FileRouteLazyRef<Pick<typeof import("./routes/blog/(post)"), Extract<"default", keyof typeof import("./routes/blog/(post)")>>>;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/feed/(post)"), Extract<"default", keyof typeof import("./routes/feed/(post)")>>>;
       $$route?: undefined;
       children: readonly [
         {
-          path: "/hello-world";
-          id: "/hello-world";
+          path: "/harness-over-prompts";
+          id: "/harness-over-prompts";
           page: true;
           $component: FileRouteLazyRef;
-          $$route: FileRouteEagerRef<Pick<typeof import("./routes/blog/(post)/hello-world.mdx"), Extract<"route", keyof typeof import("./routes/blog/(post)/hello-world.mdx")>>>;
-          children?: undefined;
-        },
-        {
-          path: "/second-post";
-          id: "/second-post";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route: FileRouteEagerRef<Pick<typeof import("./routes/blog/(post)/second-post.mdx"), Extract<"route", keyof typeof import("./routes/blog/(post)/second-post.mdx")>>>;
+          $$route: FileRouteEagerRef<Pick<typeof import("./routes/feed/(post)/harness-over-prompts.mdx"), Extract<"route", keyof typeof import("./routes/feed/(post)/harness-over-prompts.mdx")>>>;
           children?: undefined;
         }
       ];

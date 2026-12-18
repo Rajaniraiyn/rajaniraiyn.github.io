@@ -1,0 +1,35 @@
+name: Sync public data
+
+on:
+  schedule:
+    # Weekly on Monday at 04:00 UTC so visitors never hit GitHub/DEV.to rate limits.
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-data
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - run: bun scripts/sync.ts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit updated data
+        run: |
+          if git diff --quiet src/data/synced.json; then
+            echo "No changes in synced data."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/synced.json
+          git commit -m "chore(data): sync weekly GitHub and DEV.to snapshot"
+          git push

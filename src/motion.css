@@ -1,0 +1,104 @@
+@layer base {
+  .vt-author {
+    view-transition-name: author-name;
+  }
+
+  .vt-avatar {
+    view-transition-name: author-avatar;
+  }
+
+  /* Hairline divider at the bottom of the sticky bar; animated via opacity when scroll-driven is supported. */
+  .site-header-bar::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 1px;
+    background: var(--ui-border);
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+
+    ::view-transition-group(author-name),
+    ::view-transition-group(author-avatar) {
+      animation-duration: 0.28s;
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Single-element scroll-scrubbed morph: the hero portrait and h1 physically glide and shrink
+       into the sticky header bar over the first 80px of scroll (compositor-only transform). */
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+      .home-identity {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        pointer-events: none;
+      }
+
+      .site-header-bar::after,
+      .home-identity > .vt-avatar,
+      .home-identity > .vt-author {
+        animation: auto linear both;
+        animation-timeline: scroll(block root);
+        animation-range: 0px 80px;
+      }
+
+      .site-header-bar::after {
+        animation-name: header-hairline-in;
+        animation-range-end: 56px;
+      }
+
+      .home-identity > .vt-avatar,
+      .home-identity > .vt-author {
+        transform-origin: left top;
+      }
+
+      .home-identity > .vt-avatar {
+        animation-name: hero-avatar-dock;
+      }
+
+      .home-identity > .vt-author {
+        animation-name: hero-name-dock;
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+}
+
+@keyframes header-hairline-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-avatar-dock {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(0, 16px) scale(0.3);
+  }
+}
+
+@keyframes hero-name-dock {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-68px, -2.4px) scale(0.4667);
+  }
+}

@@ -1,0 +1,23 @@
+---
+title: The harness matters more than the prompt
+description: What actually decides whether a coding agent works across a CLI, an editor, and a desktop app.
+date: 2026-11-24
+---
+
+# The harness matters more than the prompt
+
+Most people tune a coding agent by editing the system prompt. After spending the last two years building agentic tools across a browser, a terminal CLI, a VS Code extension, and a desktop app, the prompt is rarely what decides whether the agent holds up in real work. The harness around it does.
+
+## What fails in practice
+
+A model calling tools in a tight loop hits three boring failures over and over:
+
+1. **Unbounded output.** One `cat` on a minified bundle or a noisy test log eats half the context window. Truncating at the tool boundary and saving the full output to a temp file fixes more hallucinations than a page of prompt instructions.
+2. **Broken state recovery.** Shell commands hang, subprocesses leak, and edits collide with a file that changed on disk. If the harness surfaces clean, structured errors instead of swallowing them or crashing the turn, the model recovers on the next step.
+3. **Surface drift.** When the CLI, editor, and desktop app each invent their own tool loop, fixes only land in one place. Keeping the agent runtime and tool contracts in one shared core means every surface inherits the same streaming, cancellation, and permission boundaries.
+
+## Designing for humans and agents together
+
+The best local developer tools are quiet when things work and obvious when they stop. In a terminal UI, that means flicker-free inline rendering (synchronized output and separating finished history from the active region) so you can actually read what the agent is doing without the screen jumping. In an editor, it means real diffs and undoable edits instead of black-box file rewrites.
+
+The model gets smarter every quarter. A clean harness, predictable tool schemas, and fast feedback loops compound with every release.
