@@ -2,7 +2,7 @@
   "name": "rajaniraiyn.dev",
   "version": "4.0.0",
   "homepage": "https://rajaniraiyn.dev/",
-  "description": "Rajaniraiyn Rajagiri (Raj, @rajaniraiyn), software engineer. Client systems, Chromium/CEF browsers, JS/TS compilers and native runtimes, cross-platform desktop and CLI tools, and AI agent harnesses in Rust and TypeScript.",
+  "description": "Raj (Rajaniraiyn Rajagiri) builds software from the engine up: browsers, runtimes, compilers, dev tools, and the interfaces on top.",
   "private": true,
   "sideEffects": [
     "*.css"

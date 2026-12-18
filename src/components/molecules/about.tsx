@@ -1,58 +1,46 @@
-import { For, Match, Switch, useContext } from "solid-js";
+import { For, Match, Switch } from "solid-js";
 import { about, type AboutRun } from "@/data/about";
-import { GameHostContext, platform, summitEvents } from "@/game/host";
-import { createStored, GAME_PROGRESS_KEY } from "@/lib/stored";
+import { platform } from "@/game/platform";
+
+const highlight = (run: AboutRun) =>
+  typeof run === "object" && "highlight" in run ? run : undefined;
+const strong = (run: AboutRun) =>
+  typeof run === "object" && "strong" in run ? run : undefined;
+const firstHighlight = about.flat().find(highlight);
 
 /** The opening paragraphs. Highlights are carpet platforms; the first one is the game's summit. */
 export function About() {
-  const host = useContext(GameHostContext);
-  const [completed] = createStored(GAME_PROGRESS_KEY, false);
-  let first = true;
-
-  const Highlight = (props: { text: string; summit: boolean }) => (
-    <mark
-      ref={platform({
-        surface: "carpet",
-        ...(props.summit && { events: summitEvents(host, completed) }),
-      })}
-      class="text-highlight rounded-sm px-px text-inherit mix-blend-multiply dark:mix-blend-normal"
-    >
-      {props.text}
-    </mark>
-  );
-
-  const Run = (props: { run: AboutRun }) => (
-    <Switch fallback={<>{props.run as string}</>}>
-      <Match
-        when={
-          typeof props.run === "object" && "strong" in props.run && props.run
-        }
-      >
-        {(run) => <strong class="font-semibold">{run().strong}</strong>}
-      </Match>
-      <Match
-        when={
-          typeof props.run === "object" && "highlight" in props.run && props.run
-        }
-      >
-        {(run) => {
-          const summit = first;
-          first = false;
-          return <Highlight text={run().highlight} summit={summit} />;
-        }}
-      </Match>
-    </Switch>
-  );
-
   return (
     <section
       aria-label="About"
-      class="space-y-3 px-2 text-sm leading-relaxed @sm:text-base"
+      class="space-y-3 px-2 text-sm leading-relaxed @lg:text-base"
     >
       <For each={about}>
         {(paragraph) => (
           <p>
-            <For each={paragraph}>{(run) => <Run run={run} />}</For>
+            <For each={paragraph}>
+              {(run) => (
+                <Switch fallback={run as string}>
+                  <Match when={strong(run)}>
+                    {(bold) => (
+                      <strong class="font-semibold">{bold().strong}</strong>
+                    )}
+                  </Match>
+                  <Match when={highlight(run)}>
+                    {(marked) => (
+                      <mark
+                        {...platform("carpet", {
+                          summit: run === firstHighlight,
+                        })}
+                        class="text-highlight rounded-sm px-px"
+                      >
+                        {marked().highlight}
+                      </mark>
+                    )}
+                  </Match>
+                </Switch>
+              )}
+            </For>
           </p>
         )}
       </For>
