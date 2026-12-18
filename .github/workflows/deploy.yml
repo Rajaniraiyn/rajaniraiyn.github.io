@@ -24,6 +24,14 @@ jobs:
       - run: bun fmt --check
       - run: bun check
       - run: bun run test
+      # Fresh contribution calendar and open-source index, baked into the prerendered HTML.
+      # A failed fetch keeps the checked-in snapshot rather than failing the deploy.
+      - run: bun scripts/sync.ts || echo "::warning::sync failed, using the checked-in snapshot"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: bun run sync:open-source || echo "::warning::open-source sync failed, using the checked-in snapshot"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: bun run build
       - uses: actions/upload-pages-artifact@v3
         with:
