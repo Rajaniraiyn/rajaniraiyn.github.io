@@ -1,7 +1,8 @@
 @layer reset, ui-sdk, theme, base, utilities;
 
-/* Preflight's border reset, below ui-sdk so its component borders still apply: without it,
-   border-dashed or divide-* would draw every side at the UA's "medium" width. */
+/* Preflight's box and border reset, below ui-sdk so its component borders still apply. Border
+   boxes, because Tailwind's sizes assume them (w-full with padding would overflow); and without
+   the border reset, border-dashed or divide-* would draw every side at the UA's "medium" width. */
 @layer reset {
   *,
   ::before,
