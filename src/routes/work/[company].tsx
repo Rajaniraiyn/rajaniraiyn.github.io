@@ -70,7 +70,7 @@ export default function WorkPage() {
         })}
       />
       <PillLink href={paths()} icon="arrow-left">
-        All work &amp; projects
+        Home
       </PillLink>
 
       <header class="space-y-4">

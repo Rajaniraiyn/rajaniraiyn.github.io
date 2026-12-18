@@ -71,7 +71,7 @@ export const projects: Project[] = [
     startDate: "2024-12-01",
     endDate: "Present",
     description:
-      "React 19 hooks for Alien Signals that stay tear-free under concurrent rendering. CI checks them against React Compiler and for SSR effect leaks.",
+      "React 19 hooks for Alien Signals, safe under concurrent rendering. CI checks them against React Compiler and for SSR effect leaks.",
     details: [
       "Includes useSignalSelector, useDeferredSignalValue, commit-gated useSignalScope, and signal effects for the insertion, layout, and passive phases.",
       "batch() collapses intermediate computed and effect updates, which React's render-only batching can't do.",

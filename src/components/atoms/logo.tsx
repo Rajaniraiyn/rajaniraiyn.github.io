@@ -17,7 +17,7 @@ export function Logo(props: {
       height={px()}
       alt={`${props.name} logo`}
       decoding="async"
-      loading={props.priority ? "eager" : "lazy"}
+      // Logos sit near the top of every page they're on, so they load right away.
       fetchpriority={props.priority ? "high" : "auto"}
       class={cn(
         "shrink-0 object-contain corner-squircle",

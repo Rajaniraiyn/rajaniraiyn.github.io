@@ -124,8 +124,7 @@ export default function Home() {
       <HomeSection id="connect">
         <p class="text-sm text-muted-foreground">
           I’m <strong class="font-medium text-foreground">{site.handle}</strong>{" "}
-          everywhere. Get in touch about systems, browser, runtime, or product
-          work.
+          everywhere. Email is the quickest way to reach me.
         </p>
         <Connect links={socials} email={site.email} />
       </HomeSection>

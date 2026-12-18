@@ -39,16 +39,16 @@ export default function WallOfPapers() {
 
   return (
     <main class="@container space-y-6 px-2">
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div class="space-y-1">
-          <h2 class="font-pixel text-2xl font-bold uppercase">Backdrops</h2>
-          <p class="text-xs text-muted-foreground">
-            Pick one with the heart and it becomes this site’s backdrop.
-          </p>
-        </div>
+      <div class="space-y-4">
         <PillLink href={paths()} icon="arrow-left">
           Home
         </PillLink>
+        <div class="space-y-1">
+          <h1 class="font-pixel text-3xl font-bold uppercase">Backdrops</h1>
+          <p class="text-sm text-muted-foreground">
+            Pick one with the heart and it becomes this site’s backdrop.
+          </p>
+        </div>
       </div>
       <ul class="columns-1 gap-3 @md:columns-2 @2xl:columns-3">
         <For each={wallpapers}>

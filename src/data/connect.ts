@@ -3,6 +3,7 @@ import type { BrandIcon } from "./icons";
 export type SocialLink = {
   readonly name: string;
   readonly href: string;
+  /** A few words on what is there. */
   readonly description: string;
   /** `x` is drawn inline so it follows the text color. */
   readonly icon: BrandIcon | "x";
@@ -13,38 +14,36 @@ export const socials: readonly SocialLink[] = [
     icon: "github",
     name: "GitHub",
     href: "https://github.com/rajaniraiyn",
-    description: "CefSwift, jzon-rs, unffi, tsllvm, and upstream PRs.",
+    description: "Code and upstream PRs",
   },
   {
     icon: "linkedin",
     name: "LinkedIn",
     href: "https://www.linkedin.com/in/rajaniraiyn/",
-    description: "Work history at Abacus.AI, Portal, and Santa Browser.",
+    description: "Work history",
   },
   {
     icon: "x",
     name: "X (@rajaniraiyn)",
     href: "https://x.com/rajaniraiyn",
-    description:
-      "Notes on browsers, compilers, JS/TS runtimes, Rust perf, and agent harnesses.",
+    description: "Short notes",
   },
   {
     icon: "rust",
     name: "crates.io",
     href: "https://crates.io/users/Rajaniraiyn",
-    description: "jzon-rs, jzon-rs-serde and jzon-rs-compat.",
+    description: "Rust crates",
   },
   {
     icon: "npm",
     name: "npm",
     href: "https://www.npmjs.com/~rajaniraiyn",
-    description: "unffi, react-alien-signals, svelte-sound, and more.",
+    description: "Packages",
   },
   {
     icon: "dev-to",
     name: "Writing (DEV)",
     href: "https://dev.to/rajaniraiyn",
-    description:
-      "Articles on cross-platform UI, Electron internals, and dev tooling.",
+    description: "Articles",
   },
 ];

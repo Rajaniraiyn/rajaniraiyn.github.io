@@ -105,12 +105,22 @@ export default function App() {
           <>
             <RouteHead />
             <Backdrop src={wallpaper()?.src} />
+            <a
+              href="#content"
+              class="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:outline-2 focus:outline-ring"
+            >
+              Skip to content
+            </a>
             <SiteHeader
               home={paths()}
               isHome={isHome()}
               centered={wallpaper() !== undefined}
             />
-            <div class="mx-auto max-w-3xl px-3 pt-4 pb-16">
+            <div
+              id="content"
+              tabindex="-1"
+              class="mx-auto max-w-3xl scroll-mt-24 px-3 pt-4 pb-16 outline-none"
+            >
               <Loading>{route.children}</Loading>
             </div>
             <SiteFooter

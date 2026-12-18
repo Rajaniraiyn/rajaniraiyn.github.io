@@ -274,7 +274,11 @@ export function GameOverlay() {
         <Button variant="solid" size="lg" disabled={!ready()} onClick={start}>
           <Icon
             name={ready() ? "play" : "loader-circle"}
-            class={ready() ? "size-4" : "size-4 animate-spin"}
+            class={
+              ready()
+                ? "size-4"
+                : "size-4 animate-spin motion-reduce:animate-none"
+            }
           />
           {ready()
             ? "Start Game"

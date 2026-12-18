@@ -41,7 +41,7 @@ export function Connect(props: {
                 </span>
                 <span class="min-w-0 space-y-0.5">
                   <span class="block text-sm font-medium">{link.name}</span>
-                  <span class="line-clamp-2 text-xs leading-snug text-muted-foreground">
+                  <span class="block truncate text-xs text-muted-foreground">
                     {link.description}
                   </span>
                 </span>
