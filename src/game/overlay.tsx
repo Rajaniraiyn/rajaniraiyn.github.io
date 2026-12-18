@@ -16,7 +16,13 @@ import {
 } from "@/lib/stored";
 import { saveWallpaper, useWallpaper } from "@/lib/wallpaper";
 import { celebrate } from "./confetti";
-import { type Controls, createEngine, type Engine, type Pose } from "./engine";
+import {
+  type Controls,
+  createEngine,
+  type Engine,
+  JUMP_SPEED,
+  type Pose,
+} from "./engine";
 import { PLATFORM_ENTER } from "./platform";
 import { playSound, playSummit, startAudio, stopAudio } from "./sound";
 import { Sprite } from "./sprites";
@@ -107,11 +113,35 @@ export function GameOverlay() {
     if (!player) return;
     stop();
     let shown = "";
+    let drawn: Pose = "stand";
+    let stillSince = 0;
     const image = player;
     engine = createEngine({
       reducedMotion,
-      draw(x, y, facing, pose) {
+      draw(x, y, facing, next, vy) {
         image.style.translate = `${x - 40}px ${y - 80}px`;
+        const now = performance.now();
+        // Stopping for a moment between steps keeps the run cycle going: stand only after a
+        // short pause, so the animated sprite doesn't restart on every tap of a key.
+        let pose = next;
+        if (next === "stand" && (drawn === "walk" || drawn === "run")) {
+          stillSince ||= now;
+          if (now - stillSince < 120) pose = drawn;
+        } else stillSince = 0;
+        if (!reducedMotion) {
+          // Stretch along the motion in the air, and a short squash on landing, from the feet.
+          if (pose === "air") {
+            const stretch = Math.min(Math.abs(vy) / JUMP_SPEED, 1) * 0.07;
+            image.style.scale = `${1 - stretch} ${1 + stretch}`;
+          } else if (drawn === "air") {
+            image.style.scale = "";
+            image.animate([{ scale: "1.08 0.9" }, { scale: "1 1" }], {
+              duration: 170,
+              easing: "cubic-bezier(0.3, 1.5, 0.5, 1)",
+            });
+          }
+        }
+        drawn = pose;
         const src = sprite(pose, facing);
         if (src !== shown) image.src = shown = src;
       },
@@ -234,7 +264,7 @@ export function GameOverlay() {
           width={80}
           height={80}
           class={[
-            "pointer-events-none absolute top-0 left-0 z-100 size-20 transition-opacity duration-300",
+            "pointer-events-none absolute top-0 left-0 z-100 size-20 origin-bottom transition-opacity duration-300",
             { "opacity-0": !running() },
           ]}
         />

@@ -21,6 +21,8 @@ const RUN = 340; // px/s
 const WALK = 150;
 const ACCEL = 2400;
 const JUMP = 1060; // px/s: a jump clears ~215px, ~390px with the air jump
+/** The jump's launch speed, px/s: the scale for the sprite's squash and stretch. */
+export const JUMP_SPEED = JUMP;
 const AIR_JUMPS = 1;
 const MAX_FALL = 1500;
 const COYOTE = 0.1; // s after leaving a ledge that a jump still counts as grounded
@@ -85,7 +87,8 @@ export function stones(
 
 export type EngineOptions = {
   /** Draws the player: feet at (x, y) in document coordinates, facing left or right. */
-  draw: (x: number, y: number, facing: -1 | 1, pose: Pose) => void;
+  /** Each frame: feet position, facing, pose, and vertical speed in px/s (up is negative). */
+  draw: (x: number, y: number, facing: -1 | 1, pose: Pose, vy: number) => void;
   sound?: (event: SoundEvent, surface: Surface, intensity: number) => void;
   /** Snap the camera instead of easing it. */
   reducedMotion?: boolean;
@@ -351,7 +354,7 @@ export function createEngine(options: EngineOptions) {
       step(STEP);
       accumulated -= STEP;
     }
-    options.draw(x, y, facing, pose());
+    options.draw(x, y, facing, pose(), support ? 0 : vy);
     follow();
     frame = requestAnimationFrame(loop);
   };
