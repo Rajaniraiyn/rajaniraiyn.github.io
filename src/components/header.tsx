@@ -43,7 +43,7 @@ export function Header({ className, ...props }: React.ComponentProps<'header'>) 
             <div className="max-w-3xl mx-auto">
                 <div className={cn('flex flex-row', { 'justify-center-safe': isWallpaperSaved })}>
                     {isWallpaperSaved && <CornerCutout className="rotate-z-90" />}
-                    <Name className={cn('bg-background p-3 rounded-br-4xl', { 'rounded-bl-4xl': isWallpaperSaved })} />
+                    <Name className={cn('bg-background py-3 pl-2 pr-4 rounded-br-4xl', { 'px-4 rounded-bl-4xl': isWallpaperSaved })} />
                     <CornerCutout />
                 </div>
                 {!isWallpaperSaved && <CornerCutout />}

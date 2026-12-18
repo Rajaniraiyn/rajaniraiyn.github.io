@@ -313,7 +313,7 @@ export function Game() {
                                 {hasCompletedGame ? (
                                     <p className="text-sm text-accent-foreground/70 leading-relaxed flex items-center gap-2">
                                         <Check className="size-4 shrink-0" aria-hidden="true" />
-                                        Summit conquered — explore freely or chase a new high.
+                                        Summit reached. Explore freely or chase a new high.
                                     </p>
                                 ) : (
                                     <p className="text-sm text-accent-foreground/70 leading-relaxed">
@@ -385,8 +385,7 @@ export function Game() {
                             </DialogTitle>
                         </div>
                         <DialogDescription className="text-sm leading-relaxed">
-                            You climbed from the footer to the very first highlight — the pinnacle of interaction
-                            engineering on this page. Take the view with you, or keep wandering.
+                            You climbed from the footer to the first highlight on the page. Take the view with you, or keep wandering.
                         </DialogDescription>
                     </DialogHeader>
 

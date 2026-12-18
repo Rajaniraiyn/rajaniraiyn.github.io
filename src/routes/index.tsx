@@ -106,7 +106,7 @@ function RouteComponent() {
                 <div className="space-y-1">
                     <h2 ref={projectsTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Shipped Open Source</h2>
                     <p className="text-xs text-muted-foreground">
-                        Maintained libraries, cross-OS CLIs, and standalone builds with published packages or benchmarks.
+                        Libraries and CLIs I maintain, with published packages or benchmarks.
                     </p>
                 </div>
                 <Accordion className='flex flex-col gap-3 md:px-5' multiple={false}>
@@ -120,7 +120,7 @@ function RouteComponent() {
                 <div className="space-y-1">
                     <h2 ref={labTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Systems Lab &amp; Explorations</h2>
                     <p className="text-xs text-muted-foreground">
-                        Bounded architecture sprints into AOT compilers, multi-OS UI runtimes, zero-tokio agent daemons, and type-level Rust proofs.
+                        Side projects that test one idea each: AOT compilers, multi-OS UI runtimes, agent daemons, and type-level proofs in Rust.
                     </p>
                 </div>
                 <div className="grid gap-3 md:px-5 sm:grid-cols-2">
@@ -147,7 +147,7 @@ function RouteComponent() {
                 <div className="space-y-1">
                     <h2 ref={upstreamTitleRef} className='text-2xl font-bold font-departure-mono uppercase w-fit'>Upstream Ecosystem</h2>
                     <p className="text-xs text-muted-foreground">
-                        Merged pull requests and platform root-cause fixes across third-party UI runtimes, desktop frameworks, routers, and Rust FFI/async crates.
+                        Merged PRs and bug fixes in other people’s UI runtimes, desktop frameworks, routers, and Rust crates.
                     </p>
                 </div>
                 <div className="flex flex-col gap-2.5 md:px-5">
@@ -190,7 +190,7 @@ function RouteComponent() {
                 <div className="relative z-10 space-y-2">
                     <h2 ref={connectTitleRef} className="text-2xl w-fit font-bold font-departure-mono uppercase">Connect</h2>
                     <p ref={connectDescriptionRef} className="text-muted-foreground max-w-3xl text-sm">
-                        I go by <strong className="text-foreground font-medium">@rajaniraiyn</strong> everywhere. Reach out for systems, browser, runtime, or product engineering collaborations.
+                        I’m <strong className="text-foreground font-medium">@rajaniraiyn</strong> everywhere. Get in touch about systems, browser, runtime, or product work.
                     </p>
                 </div>
                 <div className="mx-auto max-w-4xl">
@@ -199,13 +199,13 @@ function RouteComponent() {
                             icon={<GithubIcon />}
                             name="GitHub"
                             link="https://github.com/rajaniraiyn"
-                            description="Source code across CefSwift, jzon-rs, unffi, tsllvm, and upstream PRs."
+                            description="CefSwift, jzon-rs, unffi, tsllvm, and upstream PRs."
                         />
                         <SocialLink
                             icon={<LinkedinIcon />}
                             name="LinkedIn"
                             link="https://www.linkedin.com/in/rajaniraiyn/"
-                            description="Engineering career timeline across Abacus.AI, Portal, and Santa Browser."
+                            description="Work history at Abacus.AI, Portal, and Santa Browser."
                         />
                         <SocialLink
                             icon={<XIcon />}
@@ -217,24 +217,24 @@ function RouteComponent() {
                             icon={<RustIcon />}
                             name="crates.io"
                             link="https://crates.io/users/Rajaniraiyn"
-                            description="Published Rust crates including jzon-rs, jzon-rs-serde, and jzon-rs-compat."
+                            description="Rust crates: jzon-rs, jzon-rs-serde, and jzon-rs-compat."
                         />
                         <SocialLink
                             icon={<NPMIcon />}
                             name="npm"
                             link="https://www.npmjs.com/~rajaniraiyn"
-                            description="TypeScript & runtime packages including unffi, react-alien-signals, and svelte-sound."
+                            description="unffi, react-alien-signals, svelte-sound, and more."
                         />
                         <SocialLink
                             icon={<DevToIcon />}
                             name="Writing (DEV)"
                             link="https://dev.to/rajaniraiyn"
-                            description="Articles on cross-platform UI architecture, Electron internals, and developer tooling."
+                            description="Articles on cross-platform UI, Electron internals, and dev tooling."
                         />
                     </div>
                 </div>
                 <p ref={connectFooterRef} className="text-muted-foreground max-w-lg mx-auto text-center text-sm">
-                    Direct email:{" "}
+                    Email:{" "}
                     <a className="hover:underline text-primary font-semibold" href="mailto:rajaniraiyn@gmail.com">rajaniraiyn@gmail.com</a>
                 </p>
             </section>
@@ -287,25 +287,25 @@ function About() {
     return (
         <div className="space-y-3 text-sm sm:text-base leading-relaxed">
             <p>
-                I’m <strong className="font-semibold">Rajaniraiyn (Raj)</strong>, a generalist systems, interaction, and product engineer working across the full depth of client software:{" "}
+                I’m <strong className="font-semibold">Rajaniraiyn (Raj)</strong>. I build client software from the OS up:{" "}
                 <HighlightedTextWithPreview isFirst>native Chromium and VS Code forks, desktop apps, and OS integrations</HighlightedTextWithPreview>
-                , alongside compilers, native FFI runtimes, developer CLIs, and{" "}
+                , plus compilers, native FFI runtimes, developer CLIs, and{" "}
                 <HighlightedTextWithPreview>AI agent harnesses</HighlightedTextWithPreview>
                 .
             </p>
             <p>
-                I care equally about low-level execution and{" "}
+                Most days I’m in{" "}
+                <HighlightedTextWithPreview>large C++/Rust codebases, SIMD kernels, and native OS bridges</HighlightedTextWithPreview>
+                , but I care just as much about{" "}
                 <HighlightedTextWithPreview>interaction &amp; design engineering</HighlightedTextWithPreview>
-                . I’m comfortable deep inside{" "}
-                <HighlightedTextWithPreview>large C++/Rust codebases, SIMD kernels, and native OS bridges</HighlightedTextWithPreview>{" "}
-                while sweating design systems, animated browser chrome, flicker-free terminal renderers, and{" "}
+                : design systems, animated browser chrome, flicker-free terminal renderers, and{" "}
                 <HighlightedTextWithPreview>fine-grained reactive UI</HighlightedTextWithPreview>
                 .
             </p>
             <p>
-                At <strong className="font-semibold">Abacus.AI</strong>, I build the shared Rust/TS coding-agent runtime, split-buffer TUI, AST shell sandbox, and release infrastructure across our CLI, VS Code fork, extension, and desktop app. Previously{" "}
+                At <strong className="font-semibold">Abacus.AI</strong> I work on the shared Rust/TS coding-agent runtime behind our CLI, VS Code fork, extension, and desktop app, along with its terminal renderer, shell sandbox, and release pipeline. Before that I was{" "}
                 <HighlightedTextWithPreview>Founding Engineer at Portal</HighlightedTextWithPreview>{" "}
-                and engineer inside the{" "}
+                and worked in the{" "}
                 <HighlightedTextWithPreview>Chromium C++ tree at Santa Browser</HighlightedTextWithPreview>
                 .
             </p>
@@ -385,15 +385,15 @@ function WorkExperience({ title, company, companyUrl, summary, icon, startDate, 
                 </Avatar>
                 <div className='flex-1 min-w-0 space-y-1'>
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <CardTitle className="text-base font-semibold flex items-center gap-1.5">
-                            <span>{title}</span>
-                            <span className="text-muted-foreground font-normal">·</span>
+                        <CardTitle className="text-base font-semibold leading-snug flex flex-wrap items-baseline gap-x-1.5">
+                            <span className="whitespace-nowrap">{title}</span>
+                            <span className="text-muted-foreground font-normal" aria-hidden>·</span>
                             <a
                                 href={companyUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="text-foreground/90 hover:underline"
+                                className="text-foreground/90 hover:underline whitespace-nowrap"
                             >
                                 {company}
                             </a>
@@ -406,7 +406,7 @@ function WorkExperience({ title, company, companyUrl, summary, icon, startDate, 
                         {summary}
                     </p>
                     <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-primary/80 group-hover:text-primary pt-0.5">
-                        Read engineering milestones
+                        View milestones
                         <ChevronRightIcon className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
                 </div>
@@ -431,7 +431,7 @@ function ProjectRow({ name, github, website, badge, startDate, endDate, descript
             )}
         >
             <div className="flex items-center justify-between gap-2">
-                <AccordionTrigger className="p-0 flex-1 flex flex-row justify-between items-center text-left [&[data-panel-open]_svg[data-chevron]]:rotate-90 group">
+                <AccordionTrigger className="p-0 flex-1 flex flex-row justify-between items-center gap-3 text-left">
                     <div className="min-w-0 pr-2">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-base font-semibold">{name}</span>
@@ -452,7 +452,7 @@ function ProjectRow({ name, github, website, badge, startDate, endDate, descript
                 </AccordionTrigger>
                 <ProjectLinks github={github} website={website} />
             </div>
-            <AccordionPanel className="text-sm text-muted-foreground mt-2 pt-2 border-t border-border/40">
+            <AccordionPanel className="text-sm text-muted-foreground mt-2 pt-2.5 pb-1.5 border-t border-border/40">
                 <div className="text-foreground/90 text-xs sm:text-sm leading-relaxed">{description}</div>
                 {details.length > 0 && (
                     <ul className="list-disc ml-4 mt-2 space-y-1 text-xs leading-relaxed">

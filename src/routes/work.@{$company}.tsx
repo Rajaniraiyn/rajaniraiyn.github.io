@@ -81,7 +81,7 @@ function RouteComponent() {
                                 <div className="text-lg sm:text-xl font-bold font-departure-mono tracking-tight text-foreground">
                                     {stat.value}
                                 </div>
-                                <div className="text-[11px] text-muted-foreground leading-snug">
+                                <div className="text-xs text-muted-foreground leading-snug">
                                     {stat.label}
                                 </div>
                             </div>
@@ -92,24 +92,24 @@ function RouteComponent() {
 
             <section className='space-y-5'>
                 <h2 className='text-lg font-bold font-departure-mono uppercase tracking-tight'>
-                    Engineering Milestones
+                    Milestones
                 </h2>
 
                 <div className="relative pl-5 sm:pl-6">
-                    <div className="absolute left-[5px] top-2 bottom-2 w-px bg-border/80" aria-hidden />
+                    <div className="absolute left-[5px] top-[28px] bottom-6 w-px bg-border/80" aria-hidden />
 
                     <div className="space-y-5">
                         {work.timeline.map((entry, index) => (
                             <article key={`${entry.date}-${index}`} className="relative">
                                 <span
-                                    className="absolute -left-5 sm:-left-6 top-2 flex size-2.5 rounded-full bg-primary ring-4 ring-background"
+                                    className="absolute -left-5 sm:-left-6 top-[23px] flex size-2.5 rounded-full bg-primary ring-4 ring-background"
                                     aria-hidden
                                 />
 
-                                <Card className='border-border/60 bg-card/40 backdrop-blur-sm'>
+                                <Card className='gap-0 py-0 border-border/60 bg-card/40 backdrop-blur-sm'>
                                     <CardContent className="p-4 space-y-2.5">
                                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                                            <h3 className="text-base font-semibold tracking-tight text-foreground">
+                                            <h3 className="text-base font-semibold leading-6 tracking-tight text-foreground text-pretty">
                                                 {entry.title}
                                             </h3>
                                             <span className="text-xs font-mono text-muted-foreground shrink-0">
