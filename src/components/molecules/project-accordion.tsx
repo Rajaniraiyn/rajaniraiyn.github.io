@@ -7,7 +7,7 @@ import {
 } from "@ui-sdk/solid/accordion";
 import { For, Show } from "solid-js";
 import type { Project } from "@/data/projects";
-import { platform } from "@/game/host";
+import { platform } from "@/game/platform";
 import { formatDate } from "@/lib/date";
 import { Badge } from "../atoms/badge";
 import { Icon } from "../atoms/icon";
@@ -15,32 +15,41 @@ import { Icon } from "../atoms/icon";
 const iconLink =
   "inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
 
-/** Shipped projects: a summary row each, opening to the details and its links. Panels stay findable with Find in page. */
-export function ProjectAccordion(props: { projects: readonly Project[] }) {
+const period = (project: Project) =>
+  project.startDate.slice(0, 7) === project.endDate.slice(0, 7)
+    ? formatDate(project.startDate)
+    : `${formatDate(project.startDate)} – ${formatDate(project.endDate)}`;
+
+/** Shipped projects as cards that open to their details. Panels stay findable with Find in page. */
+export function ProjectAccordion(props: {
+  projects: readonly Project[];
+  label: string;
+}) {
   return (
     <Accordion
-      multiple
       hiddenUntilFound
-      aria-label="Shipped open source"
-      class="divide-y divide-border rounded-3xl border border-border corner-squircle"
+      aria-label={props.label}
+      class="flex w-full max-w-none flex-col gap-3"
     >
       <For each={props.projects}>
         {(project) => (
-          <AccordionItem value={project.name} class="group/item">
-            <AccordionHeader
-              ref={platform({ surface: "wood" })}
-              class="flex items-center gap-1 pr-2"
-            >
-              <AccordionTrigger class="group flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 px-4 py-3 text-left">
-                <span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                  <span class="text-sm font-semibold">{project.name}</span>
-                  <Show when={project.badge}>
-                    {(badge) => <Badge variant="outline">{badge()}</Badge>}
-                  </Show>
-                </span>
-                <span class="hidden text-xs text-muted-foreground tabular-nums @md:inline">
-                  {formatDate(project.startDate)} –{" "}
-                  {formatDate(project.endDate)}
+          <AccordionItem
+            value={project.name}
+            {...platform("wood")}
+            class="w-full rounded-2xl border border-border bg-card px-3 py-2 corner-squircle"
+          >
+            <AccordionHeader class="flex items-center gap-1">
+              <AccordionTrigger class="group flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-3 text-left">
+                <span class="min-w-0 pr-2">
+                  <span class="flex flex-wrap items-center gap-2">
+                    <span class="text-base font-semibold">{project.name}</span>
+                    <Show when={project.badge}>
+                      {(badge) => <Badge>{badge()}</Badge>}
+                    </Show>
+                  </span>
+                  <span class="mt-0.5 block text-xs text-muted-foreground tabular-nums">
+                    {period(project)}
+                  </span>
                 </span>
                 <Icon
                   name="chevron-down"
@@ -66,13 +75,9 @@ export function ProjectAccordion(props: { projects: readonly Project[] }) {
                 <Icon name="external-link" class="size-4" />
               </a>
             </AccordionHeader>
-            <AccordionPanel class="accordion-panel overflow-hidden text-xs leading-relaxed text-muted-foreground">
-              <div class="space-y-2 px-4 pb-4">
-                <p class="text-foreground">{project.description}</p>
-                <p class="tabular-nums @md:hidden">
-                  {formatDate(project.startDate)} –{" "}
-                  {formatDate(project.endDate)}
-                </p>
+            <AccordionPanel class="h-(--accordion-panel-height) overflow-hidden text-xs leading-relaxed text-muted-foreground transition-[height] duration-200 ease-out data-ending-style:h-0 data-starting-style:h-0">
+              <div class="space-y-2 pt-2 pb-1">
+                <p class="text-sm text-foreground/90">{project.description}</p>
                 <ul class="list-disc space-y-1 pl-4">
                   <For each={project.details}>
                     {(point) => <li>{point}</li>}

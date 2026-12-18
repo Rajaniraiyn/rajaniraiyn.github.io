@@ -7,7 +7,7 @@ import { Logo } from "@/components/atoms/logo";
 import { PillLink } from "@/components/atoms/pill-link";
 import { Milestones } from "@/components/molecules/milestones";
 import { COMPANIES, type Company, works } from "@/data/works";
-import { platform } from "@/game/host";
+import { platform } from "@/game/platform";
 import { formatDate } from "@/lib/date";
 import { paths } from "@/router";
 import { jsonLd, person, site } from "@/site";
@@ -87,7 +87,7 @@ export default function WorkPage() {
           <div class="min-w-0 space-y-1">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <h2
-                ref={platform({ surface: "wood" })}
+                {...platform("wood")}
                 class="font-pixel text-2xl font-bold uppercase"
               >
                 {work().company}
@@ -118,7 +118,7 @@ export default function WorkPage() {
         <For each={work().highlights}>
           {(stat) => (
             <div
-              ref={platform({ surface: "plate" })}
+              {...platform("plate")}
               class="flex flex-col-reverse gap-1 rounded-2xl border border-border bg-card p-3 corner-squircle"
             >
               <dt class="text-xs text-muted-foreground">{stat.label}</dt>
@@ -133,7 +133,7 @@ export default function WorkPage() {
       <section aria-labelledby="milestones" class="space-y-4 px-2">
         <h2
           id="milestones"
-          ref={platform({ surface: "wood" })}
+          {...platform("wood")}
           class="w-fit font-pixel text-2xl font-bold uppercase"
         >
           Milestones

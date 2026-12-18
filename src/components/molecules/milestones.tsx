@@ -1,6 +1,6 @@
 import { For } from "solid-js";
 import type { TimelineEntry } from "@/data/works";
-import { platform } from "@/game/host";
+import { platform } from "@/game/platform";
 import { Badge } from "../atoms/badge";
 
 /** A role's milestones as a vertical timeline: a dot per entry on a line that ends with the list. */
@@ -15,7 +15,7 @@ export function Milestones(props: { entries: readonly TimelineEntry[] }) {
               class="mt-5 size-[0.6875rem] rounded-full border-2 border-background bg-foreground ring-1 ring-border"
             />
             <article
-              ref={platform({ surface: "concrete" })}
+              {...platform("concrete")}
               class="space-y-3 rounded-2xl border border-border bg-card p-4 corner-squircle"
             >
               <header class="flex flex-col gap-1 @md:flex-row @md:items-baseline @md:justify-between @md:gap-4">

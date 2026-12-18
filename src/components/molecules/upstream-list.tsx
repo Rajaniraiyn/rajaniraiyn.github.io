@@ -1,33 +1,29 @@
 import { For } from "solid-js";
 import type { UpstreamContribution } from "@/data/projects";
-import { platform } from "@/game/host";
-import { Badge } from "../atoms/badge";
-import { Icon } from "../atoms/icon";
+import { platform } from "@/game/platform";
 
-/** Contributions to other people's projects, one compact link row each. */
+/** Contributions to other people's projects, one link card each. */
 export function UpstreamList(props: {
   items: readonly UpstreamContribution[];
 }) {
   return (
-    <ul class="divide-y divide-border rounded-3xl border border-border corner-squircle">
+    <ul class="flex flex-col gap-2.5">
       <For each={props.items}>
         {(item) => (
-          <li ref={platform({ surface: "plate" })}>
+          <li {...platform("plate")}>
             <a
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="group flex flex-col gap-1 px-4 py-3 transition-colors first:rounded-t-3xl last:rounded-b-3xl hover:bg-accent"
+              class="group block rounded-2xl border border-border bg-card px-3.5 py-2.5 transition-colors corner-squircle hover:border-foreground/30 hover:bg-accent"
             >
-              <span class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-semibold">{item.project}</span>
-                <Badge variant="outline">{item.scope}</Badge>
-                <Icon
-                  name="arrow-up-right"
-                  class="ml-auto size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
-                />
+              <span class="flex flex-wrap items-baseline justify-between gap-2">
+                <span class="text-sm font-semibold group-hover:underline">
+                  {item.project}
+                </span>
+                <span class="text-xs text-muted-foreground">{item.scope}</span>
               </span>
-              <span class="text-xs leading-relaxed text-muted-foreground">
+              <span class="mt-1 block text-xs leading-relaxed text-muted-foreground">
                 {item.detail}
               </span>
             </a>

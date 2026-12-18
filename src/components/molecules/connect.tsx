@@ -1,13 +1,12 @@
 import { For, Show } from "solid-js";
 import type { SocialLink } from "@/data/connect";
-import { platform } from "@/game/host";
+import { platform } from "@/game/platform";
 import { BrandIcon } from "../atoms/brand-icon";
-import { Icon } from "../atoms/icon";
 
 /** Drawn inline so it follows the text color, unlike the other brand logos. */
 function XLogo() {
   return (
-    <svg viewBox="0 0 512 512" aria-hidden="true" class="size-5 fill-current">
+    <svg viewBox="0 0 512 512" aria-hidden="true" class="size-6 fill-current">
       <path d="M321.8 373.1h36.6L190 137.5H153.4ZM391 389.9H310.6L237 285.1 144.8 389.9H121L226.4 270 121 120h80.4l69.7 99.2L358.4 120h23.8L281.7 234.3Z" />
     </svg>
   );
@@ -18,36 +17,31 @@ export function Connect(props: {
   email: string;
 }) {
   return (
-    <div class="space-y-3">
-      <ul class="grid gap-2 @lg:grid-cols-2">
+    <div class="space-y-4">
+      <ul class="grid gap-x-6 rounded-xl border border-border bg-card px-3 py-1.5 shadow-xs @2xl:grid-cols-2 @2xl:px-6 @2xl:py-3">
         <For each={props.links}>
           {(link) => (
-            <li ref={platform({ surface: "wood" })} class="grid">
+            <li class="border-b border-dashed border-border last:border-b-0 @2xl:nth-last-2:odd:border-b-0">
               <a
+                {...platform("wood")}
                 href={link.href}
                 target="_blank"
                 rel="noopener noreferrer me"
-                class="group flex items-start gap-3 rounded-2xl border border-border p-3 transition-colors corner-squircle hover:bg-accent"
+                class="grid grid-cols-[auto_1fr] items-center gap-3 rounded-xl p-3 transition-colors hover:bg-accent"
               >
-                <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+                <span class="grid size-11 shrink-0 place-items-center rounded-lg border border-border bg-muted">
                   <Show
                     when={link.icon !== "x" && link.icon}
                     fallback={<XLogo />}
                   >
                     {(icon) => (
-                      <BrandIcon name={icon()} size={20} class="size-5" />
+                      <BrandIcon name={icon()} size={24} class="size-6" />
                     )}
                   </Show>
                 </span>
-                <span class="min-w-0 flex-1 space-y-0.5">
-                  <span class="flex items-center gap-1 text-sm font-semibold">
-                    {link.name}
-                    <Icon
-                      name="arrow-up-right"
-                      class="size-3.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
-                    />
-                  </span>
-                  <span class="block text-xs leading-relaxed text-muted-foreground">
+                <span class="min-w-0 space-y-0.5">
+                  <span class="block text-sm font-medium">{link.name}</span>
+                  <span class="line-clamp-2 text-xs leading-snug text-muted-foreground">
                     {link.description}
                   </span>
                 </span>
@@ -57,13 +51,13 @@ export function Connect(props: {
         </For>
       </ul>
       <p
-        ref={platform({ surface: "wood" })}
-        class="px-2 text-xs text-muted-foreground"
+        {...platform("wood")}
+        class="mx-auto w-fit text-center text-sm text-muted-foreground"
       >
         Email:{" "}
         <a
           href={`mailto:${props.email}`}
-          class="font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+          class="font-semibold text-foreground hover:underline"
         >
           {props.email}
         </a>
