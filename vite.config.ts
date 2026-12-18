@@ -8,6 +8,7 @@ import { DEFAULT_EXTENSIONS, fileRoutes } from "filesystem-routing/vite";
 import { indexable, type PrerenderIntegration } from "prerender-crawler";
 import { prerender, sitemap } from "prerender-crawler/vite";
 import { htmlToMarkdown } from "mdream";
+import { Features } from "lightningcss";
 import { defineConfig } from "vite";
 import * as pkg from "./package.json" with { type: "json" };
 import { cn } from "@site/cn/vite";
@@ -35,6 +36,10 @@ const postDate = (html: string) =>
 export default defineConfig(({ command }) => ({
   base: homepage.pathname,
   build: { target },
+  // Flatten CSS nesting in the output even where browsers support it: Beasties can't parse nested
+  // selectors (ui-sdk's `&[data-open]` and the like), so it would leave those rules out of each
+  // page's inlined critical CSS, and components would flash unstyled until the full sheet loads.
+  css: { lightningcss: { include: Features.Nesting } },
   resolve: { tsconfigPaths: true },
   // ui-sdk: a pre-bundled core is a second copy, and its components throw in dev.
   optimizeDeps: { exclude: ["@ui-sdk/core"] },
@@ -113,7 +118,12 @@ function criticalStyles(): PrerenderIntegration {
         // The full sheet loads from <head> without blocking (media="print", switched to "all" on load).
         // Not at the end of <body>, where Beasties' default puts it: hydrating the body removes it.
         preload: "media",
+        // The page's @font-face rules go inline with the rest, and its fonts get a preload, so
+        // text paints in Geist Mono and headings in Departure Mono, not a fallback that swaps.
+        inlineFonts: true,
+        preloadFonts: true,
         logLevel: "warn",
+        logger: { ...console, warn: warnUnlessRelativeHas },
       });
       await Promise.all(
         pages
@@ -127,6 +137,18 @@ function criticalStyles(): PrerenderIntegration {
       );
     },
   };
+}
+
+// Beasties' selector engine can't parse relative `:has(> …)`, which ui-sdk uses only for components
+// this site doesn't render (calendar, date picker, carousel). Those rules still apply from the full
+// sheet, so that one report is noise; every other warning goes through.
+function warnUnlessRelativeHas(message: string) {
+  const selectors = message.split("\n").slice(1).filter(Boolean);
+  const onlyRelativeHas =
+    message.startsWith("Could not parse") &&
+    selectors.length > 0 &&
+    selectors.every((line) => line.includes("(Unmatched selector: ())"));
+  if (!onlyRelativeHas) console.warn(message);
 }
 
 // For AI tools (llmstxt.org): each indexable page's Markdown twin beside it, and llms.txt

@@ -66,7 +66,7 @@ export function StackGrid(props: { items: readonly Stack[] }) {
         )}
       </For>
       <Tooltip controller={tooltip} delay={0} closeDelay={0} type="description">
-        <TooltipCard<Stack> side="top" class="pointer-events-none">
+        <TooltipCard<Stack> side="top">
           {(state) => (
             <>
               <p class="font-semibold">{state.payload?.name}</p>

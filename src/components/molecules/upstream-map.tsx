@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from "@ui-sdk/solid/tooltip";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
+import { cn } from "@site/cn";
 import { pulls } from "@/data/upstream";
 import { platform } from "@/game/platform";
 import {
@@ -32,12 +33,14 @@ const pullsOf = (repo: string) =>
 
 // A quarter turn per level, starting along the long side: wide containers split columns first,
 // tall ones rows. Literal strings so Tailwind sees every class.
-const TURN = [
-  "flex-col @lg:flex-row",
-  "flex-row @lg:flex-col",
-  "flex-col-reverse @lg:flex-row-reverse",
-  "flex-row-reverse @lg:flex-col-reverse",
-] as const;
+const turn = (depth: number) =>
+  cn(
+    "flex min-h-0 min-w-0 gap-1 transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none",
+    depth % 4 === 0 && "flex-col @lg:flex-row",
+    depth % 4 === 1 && "flex-row @lg:flex-col",
+    depth % 4 === 2 && "flex-col-reverse @lg:flex-row-reverse",
+    depth % 4 === 3 && "flex-row-reverse @lg:flex-col-reverse",
+  );
 
 /** The spiral's fixed order: largest by merged PRs first. */
 const ORDER = weigh(all, "pulls").map((entry) => entry.repo);
@@ -132,13 +135,7 @@ export function UpstreamMap(props: {
     list.length === 1 ? (
       tile(list[0]!)
     ) : (
-      <div
-        class={[
-          "flex min-h-0 min-w-0 gap-1 transition-[flex-grow] duration-500 ease-out motion-reduce:transition-none",
-          TURN[depth % 4],
-        ]}
-        style={{ flex: `${weight(list)} 1 0` }}
-      >
+      <div class={turn(depth)} style={{ flex: `${weight(list)} 1 0` }}>
         {tile(list[0]!)}
         {wind(list.slice(1), depth + 1)}
       </div>
@@ -174,11 +171,14 @@ export function UpstreamMap(props: {
           {wind(ORDER, 0)}
         </div>
       </div>
-      <UpstreamTable list={all} class="sr-only" />
+      {/* sr-only on a wrapper: a table ignores the clip and would widen the page. */}
+      <div class="sr-only">
+        <UpstreamTable list={all} />
+      </div>
       <Show when={tooltip}>
         {(controller) => (
           <Tooltip controller={controller()} delay={0} closeDelay={0}>
-            <TooltipCard<Repo> side="top" class="pointer-events-none">
+            <TooltipCard<Repo> side="top">
               {(state) => (
                 <Show when={state.payload}>
                   {(repo) => <RepoDetails repo={repo()} />}
@@ -218,9 +218,9 @@ function RepoDetails(props: { repo: Repo }) {
 }
 
 /** The same numbers as a table: the accessible (and crawlable) reading of the map. */
-function UpstreamTable(props: { list: readonly Repo[]; class?: string }) {
+function UpstreamTable(props: { list: readonly Repo[] }) {
   return (
-    <table class={props.class}>
+    <table>
       <caption>Merged pull requests by repository</caption>
       <thead>
         <tr>

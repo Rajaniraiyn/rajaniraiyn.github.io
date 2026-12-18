@@ -10,7 +10,6 @@ import { LabGrid } from "@/components/molecules/lab-grid";
 import { ProjectAccordion } from "@/components/molecules/project-accordion";
 import { Section } from "@/components/molecules/section";
 import { StackIcons } from "@/components/molecules/stack-icons";
-import { UpstreamMap as StaticUpstream } from "@/components/molecules/upstream-map";
 import { WorkList } from "@/components/molecules/work-list";
 import { socials } from "@/data/connect";
 import { explorations, projects } from "@/data/projects";
@@ -32,14 +31,14 @@ const ContributionsTooltip = lazy(
     export: "ContributionsTooltip",
   },
 );
-// The upstream map's first paint, rendered on the server only. The ternary sits at module
-// level, where the client build folds it away and drops the import; inside JSX the compiler
-// would wrap it in a memo and keep the whole explorer in the entry.
-const UPSTREAM_PRERENDER = "upstream-prerender";
-const PrerenderedUpstream = import.meta.env.SSR ? StaticUpstream : () => null;
 const UpstreamMap = lazy(() => import("@/components/molecules/upstream-map"), {
   export: "UpstreamMap",
 });
+// The upstream map's first paint: the same lazy component, rendered on the server only (the
+// async render waits for it). The ternary sits at module level, where the client build folds it
+// away; inside JSX the compiler would wrap it in a memo and keep it.
+const UPSTREAM_PRERENDER = "upstream-prerender";
+const PrerenderedUpstream = import.meta.env.SSR ? UpstreamMap : () => null;
 const Game = lazy(() => import("@/game/overlay"), { export: "GameOverlay" });
 
 export const route = {

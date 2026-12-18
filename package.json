@@ -39,6 +39,7 @@
     "@types/bun": "catalog:",
     "baseline-browser-mapping": "^2.11.45",
     "beasties": "^0.5.5",
+    "lightningcss": "^1.33.0",
     "mdream": "^2.3.0",
     "prerender-crawler": "^0.3.0",
     "tailwindcss": "catalog:",
