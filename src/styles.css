@@ -92,6 +92,8 @@
     oklch(0.55 0.09 250 / 0.22),
     oklch(0.72 0.08 250 / 0.2)
   );
+  /* The about marker: a soft amber in light, a deep one under light text in dark. */
+  --ui-mark: light-dark(oklch(0.9 0.09 85), oklch(0.42 0.09 60));
   /* A dark scrim over images (badges, overlay buttons, the viewer's backdrop), same in both
      themes since it sits on a photo, not the page. */
   --ui-scrim: oklch(0 0 0 / 0.55);

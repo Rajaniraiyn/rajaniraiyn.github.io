@@ -1,4 +1,29 @@
 @layer base {
+  /* The about marker: a highlighter stroke under the lower part of the line, wrapping with it.
+     Its resting state is the final look, so the prerendered page already shows it; motion only
+     sweeps it in once on load, and reduced motion keeps it still. */
+  .about-mark {
+    color: inherit;
+    background-color: transparent;
+    background-image: linear-gradient(var(--ui-mark), var(--ui-mark));
+    background-repeat: no-repeat;
+    background-position: 0 88%;
+    background-size: 100% 42%;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding-inline: 0.1em;
+    border-radius: 0.15em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .about-mark {
+      animation: mark-sweep 0.9s cubic-bezier(0.25, 1, 0.5, 1) 0.35s backwards;
+    }
+    p:not(:first-child) > .about-mark {
+      animation-delay: 0.75s;
+    }
+  }
+
   /* The footer signature draws itself stroke by stroke each time it scrolls into view. */
   .signature path {
     stroke-dasharray: var(--length);
@@ -54,5 +79,11 @@
 @keyframes signature-draw {
   to {
     stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mark-sweep {
+  from {
+    background-size: 0% 42%;
   }
 }

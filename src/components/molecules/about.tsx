@@ -3,7 +3,10 @@ import { about } from "@/data/about";
 import { site } from "@/site";
 import { platform } from "@/game/platform";
 
-/** The opening paragraphs. The first is the top ledge of the page, the game's summit. */
+/**
+ * The opening paragraphs, with a marker under two phrases (`.about-mark`, motion.css). The first
+ * paragraph is the top ledge of the page, the game's summit.
+ */
 export function About() {
   return (
     <section
@@ -13,7 +16,15 @@ export function About() {
       <For each={about}>
         {(paragraph, index) => (
           <p {...(index() === 0 ? platform("carpet", { summit: true }) : {})}>
-            {paragraph}
+            <For each={paragraph}>
+              {(part) =>
+                typeof part === "string" ? (
+                  part
+                ) : (
+                  <mark class="about-mark">{part.mark}</mark>
+                )
+              }
+            </For>
           </p>
         )}
       </For>
