@@ -1,6 +1,5 @@
 import {
   Dialog,
-  DialogBackdrop,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -14,7 +13,8 @@ import { Icon } from "../atoms/icon";
 const label = (id: string) => id.replaceAll("-", " ");
 
 /**
- * One wallpaper at full size over a dimmed page. Arrow keys and the side buttons step through the
+ * One wallpaper at full size over a dimmed page: the dialog fills the viewport instead of ui-sdk's
+ * default card. Arrow keys and the side buttons step through the
  * set; the heart saves it as the site's backdrop.
  */
 export function WallpaperViewer(props: {
@@ -30,9 +30,8 @@ export function WallpaperViewer(props: {
       open={props.wallpaper !== undefined}
       onOpenChange={(open) => open || props.onClose()}
     >
-      <DialogBackdrop class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <DialogContent
-        class="fixed inset-0 z-50 grid place-items-center p-4 outline-none transition-[opacity,scale] duration-200 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 sm:p-16"
+        class="fixed inset-0 z-50 m-0 grid size-full max-h-none place-items-center overflow-visible rounded-none border-0 bg-transparent p-4 shadow-none outline-none backdrop:bg-black/80 backdrop:backdrop-blur-md transition-[opacity,scale] duration-200 data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0 sm:p-16"
         onKeyDown={(event: KeyboardEvent) => {
           if (event.key === "ArrowLeft") props.onStep(-1);
           if (event.key === "ArrowRight") props.onStep(1);
@@ -86,7 +85,7 @@ export function WallpaperViewer(props: {
                   </DialogClose>
                 </div>
               </div>
-              <div class="fixed inset-x-0 bottom-4 flex justify-center gap-2 sm:inset-y-0 sm:bottom-auto sm:items-center sm:justify-between sm:px-4">
+              <div class="pointer-events-none fixed inset-x-0 bottom-4 flex justify-center gap-2 *:pointer-events-auto sm:top-0 sm:bottom-0 sm:items-center sm:justify-between sm:px-4">
                 <Button
                   variant="overlay"
                   size="icon-lg"

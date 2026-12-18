@@ -1,7 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import {
   Dialog,
-  DialogBackdrop,
   DialogContent,
   DialogDescription,
   DialogTitle,
@@ -25,8 +24,9 @@ export function Modal(props: {
       onOpenChange={(open) => props.onOpenChange(open)}
       onOpenChangeComplete={(open) => props.onOpenChangeComplete?.(open)}
     >
-      <DialogBackdrop />
-      <DialogContent>
+      {/* The page's dim is the content's own ::backdrop, in the top layer: a backdrop element
+          rendered in place would be clipped by the page's container-query ancestors. */}
+      <DialogContent class="backdrop:bg-overlay">
         <Icon name={props.icon} class="size-6" />
         <DialogTitle class="font-pixel text-xl">{props.title}</DialogTitle>
         <DialogDescription>{props.description}</DialogDescription>
