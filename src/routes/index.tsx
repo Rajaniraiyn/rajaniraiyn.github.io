@@ -39,7 +39,7 @@ export const route = {
 };
 
 // Home shows the curated top of each list; /open-source has everything.
-const HOME_PROJECTS = 4;
+const HOME_PROJECTS = 6;
 const HOME_LAB = 4;
 const workEntries = COMPANIES.map(
   (company) => [company, works[company]] as const,

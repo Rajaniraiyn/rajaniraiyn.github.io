@@ -6,7 +6,7 @@ import { Icon } from "../atoms/icon";
 /** Side projects as link cards: two columns once the section is wide enough. */
 export function LabGrid(props: { items: readonly Exploration[] }) {
   return (
-    <ul class="grid gap-3 @xl:grid-cols-2">
+    <ul class="grid gap-2 @xl:grid-cols-2">
       <For each={props.items}>
         {(item) => (
           <li {...platform("metal")} class="grid">
@@ -14,7 +14,7 @@ export function LabGrid(props: { items: readonly Exploration[] }) {
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="group flex flex-col gap-1.5 surface surface-link p-4"
+              class="group flex flex-col gap-1 surface surface-link px-4 py-3"
             >
               <span class="flex items-center justify-between gap-2">
                 <span class="text-sm font-semibold group-hover:underline">
