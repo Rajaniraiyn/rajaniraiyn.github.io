@@ -7,11 +7,12 @@ import { DEFAULT_EXTENSIONS, fileRoutes } from "filesystem-routing/vite";
 import { indexable, type PrerenderIntegration } from "prerender-crawler";
 import { prerender, sitemap } from "prerender-crawler/vite";
 import { htmlToMarkdown } from "mdream";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import * as pkg from "./package.json" with { type: "json" };
 import { cn } from "@site/cn/vite";
 import { mdx } from "@site/mdx/vite";
-import { author, markdownPath, profiles } from "./src/meta.ts";
+import { COMPANIES } from "./src/data/companies.ts";
+import { author, blogEnabled, markdownPath, profiles } from "./src/meta.ts";
 
 const homepage = new URL(pkg.homepage);
 // Baseline widely available as of today: Vite's default is a fixed 2023 snapshot. Advances when the package updates.
@@ -26,7 +27,7 @@ const target = getCompatibleVersions()
 const postDate = (html: string) =>
   /<time\b[^>]*\bdatetime="(\d{4}-\d{2}-\d{2})"/.exec(html)?.[1];
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: homepage.pathname,
   build: { target },
   resolve: { tsconfigPaths: true },
@@ -57,7 +58,13 @@ export default defineConfig({
     prerender({
       mode: "static",
       // GitHub Pages serves /404.html for any unknown path.
-      pages: ["/", "/feed", { path: "/404", filename: "404.html" }],
+      pages: [
+        "/",
+        ...COMPANIES.map((company) => `/work/${company}`),
+        "/wall-of-papers",
+        ...(blogEnabled(loadEnv(mode, process.cwd())) ? ["/feed"] : []),
+        { path: "/404", filename: "404.html" },
+      ],
       integrations: [
         criticalStyles(),
         sitemap({
@@ -80,7 +87,7 @@ export default defineConfig({
       ],
     }),
   ],
-});
+}));
 
 // Each page inlines only the rules its own HTML matches, so it paints from the HTML alone;
 // the full stylesheet still loads, without blocking, for what renders later (popovers, other routes).

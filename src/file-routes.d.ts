@@ -63,6 +63,18 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./routes/index"), Extract<"default", keyof typeof import("./routes/index")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./routes/index"), Extract<"route", keyof typeof import("./routes/index")>>>;
+    },
+    {
+      path: "/wall-of-papers";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/wall-of-papers"), Extract<"default", keyof typeof import("./routes/wall-of-papers")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/wall-of-papers"), Extract<"route", keyof typeof import("./routes/wall-of-papers")>>>;
+    },
+    {
+      path: "/work/:company";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/work/[company]"), Extract<"default", keyof typeof import("./routes/work/[company]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/work/[company]"), Extract<"route", keyof typeof import("./routes/work/[company]")>>>;
     }
   ];
   export default routes;
@@ -109,6 +121,22 @@ declare module "virtual:file-routes" {
           children?: undefined;
         }
       ];
+    },
+    {
+      path: "/work/:company";
+      id: "/work/:company";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/work/[company]"), Extract<"default", keyof typeof import("./routes/work/[company]")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/work/[company]"), Extract<"route", keyof typeof import("./routes/work/[company]")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/wall-of-papers";
+      id: "/wall-of-papers";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./routes/wall-of-papers"), Extract<"default", keyof typeof import("./routes/wall-of-papers")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./routes/wall-of-papers"), Extract<"route", keyof typeof import("./routes/wall-of-papers")>>>;
+      children?: undefined;
     }
   ];
 }
