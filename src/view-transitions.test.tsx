@@ -90,25 +90,23 @@ test("focus left on nothing moves to the new page's heading", async () => {
   expect(document.activeElement?.textContent).toBe("Next");
 });
 
-// Skipped in CI: on Linux runners happy-dom delivers the replayed popstate to the router several
-// times (4 transitions instead of 1). Not reproducible on macOS or in a real browser, where back
-// starts no runaway transitions. Back/forward animation itself needs a follow-up.
-test.skipIf(Boolean(process.env.CI))(
-  "back runs inside a view transition, without undoing the step",
-  async () => {
-    history.replaceState(null, "", "/");
-    const { page, navigate } = app(browserHistory());
-    navigate("/next");
-    await tick();
-    const { frames, done } = stubTransition(page);
-    const length = history.length;
-    history.back();
-    await done;
-    expect(frames).toEqual(["Next", "Home"]);
-    expect(history.length).toBe(length);
-    expect(location.pathname).toBe("/");
-  },
-);
+// A repeated popstate for the same step (happy-dom on Linux delivers the replay several times)
+// finds the page already marked as shown and starts no second transition.
+test("back runs inside a view transition, without undoing the step", async () => {
+  history.replaceState(null, "", "/");
+  const { page, navigate } = app(browserHistory());
+  navigate("/next");
+  await tick();
+  const { frames, done } = stubTransition(page);
+  const length = history.length;
+  history.back();
+  await done;
+  dispatchEvent(new PopStateEvent("popstate", { state: history.state }));
+  await tick();
+  expect(frames).toEqual(["Next", "Home"]);
+  expect(history.length).toBe(length);
+  expect(location.pathname).toBe("/");
+});
 
 test("same-page navigation differing only by trailing slash skips view transition", async () => {
   history.replaceState(null, "", "/next/");

@@ -1,10 +1,9 @@
-import { useBeforeLeave, useLocation } from "@solidjs/router";
+import { useBeforeLeave } from "@solidjs/router";
 import { onCleanup, onSettled } from "solid-js";
 import { pagePath } from "./meta";
 
 /** Runs in-app navigations to another page, back/forward included, inside a view transition. */
 export function useViewTransitions() {
-  const current = useLocation();
   useBeforeLeave((event) => {
     if (
       event.defaultPrevented ||
@@ -16,22 +15,23 @@ export function useViewTransitions() {
     event.preventDefault();
     swap(() => event.retry(true));
   });
-  // Component-level setup/teardown via `onSettled` (never runs on the server).
-  // The router undoes a held back/forward and replays it, so hold the step before it sees it:
-  // capture listeners on window run first, and the router reads history.state, not the event.
+  // Back/forward: the router undoes a held step and replays it, so hold the step before it
+  // sees it. A capture listener on window runs before the router's, and the router reads
+  // history.state, not the event, so a replayed popstate carries the step through. Which page
+  // is on screen is tracked here (`shown`, set after every swap): the location from
+  // useLocation() in this hook didn't follow navigations, so back always looked like a no-op.
+  let replaying = false;
   const listening = new AbortController();
   onCleanup(() => listening.abort());
   onSettled(() => {
-    let replaying = false;
+    shown = pagePath(location.pathname);
     addEventListener(
       "popstate",
       (event) => {
-        if (
-          replaying ||
-          pagePath(location.pathname) === pagePath(current.pathname)
-        )
-          return;
+        const next = pagePath(location.pathname);
+        if (replaying || next === shown) return;
         event.stopImmediatePropagation();
+        shown = next;
         swap(() => {
           replaying = true;
           dispatchEvent(
@@ -45,11 +45,16 @@ export function useViewTransitions() {
   });
 }
 
+/** The page on screen, as of the last swap (or the first render). */
+let shown = "";
+
 function swap(update: () => void) {
   const navigate = () =>
     new Promise<void>((done) => {
       update();
       onSettled(done);
+    }).then(() => {
+      shown = pagePath(location.pathname);
     });
   const animate =
     "startViewTransition" in document &&
