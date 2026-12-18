@@ -30,6 +30,7 @@
   "devDependencies": {
     "@happy-dom/global-registrator": "^21.0.4",
     "@mdream/js": "^2.3.0",
+    "@resvg/resvg-js": "^2.6.2",
     "@site/cn": "workspace:*",
     "@site/mdx": "workspace:*",
     "@solidjs/compiler": "2.0.4",
@@ -44,7 +45,8 @@
     "prerender-crawler": "^0.3.0",
     "tailwindcss": "catalog:",
     "tsrs": "7.1.0-beta.tsrs4",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "wawoff2": "^2.0.1"
   },
   "workspaces": {
     "packages": [

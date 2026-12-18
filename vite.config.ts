@@ -18,7 +18,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { readFrontmatter } from "./tools/mdx/frontmatter.ts";
 import writing from "./src/data/writing.json" with { type: "json" };
 import { atom, isPostInfo, published } from "./src/lib/writing.ts";
-import { author, markdownPath, pagePath, profiles } from "./src/meta.ts";
+import {
+  author,
+  markdownPath,
+  ogImagePath,
+  pagePath,
+  profiles,
+} from "./src/meta.ts";
+import { ogImage } from "./scripts/og-image.ts";
 
 const homepage = new URL(pkg.homepage);
 // Baseline widely available as of today: Vite's default is a fixed 2023 snapshot. Advances when the package updates.
@@ -86,6 +93,7 @@ export default defineConfig(({ command }) => ({
           trailingSlash: true,
         }),
         markdown(),
+        openGraphImages(),
         writingFeed(),
         {
           name: "robots",
@@ -146,6 +154,43 @@ function warnUnlessRelativeHas(message: string) {
     selectors.length > 0 &&
     selectors.every((line) => line.includes("(Unmatched selector: ())"));
   if (!onlyRelativeHas) console.warn(message);
+}
+
+// Each indexable page's Open Graph card, from its own og:title and og:description, at the path
+// its og:image names (src/meta.ts ogImagePath).
+function openGraphImages(): PrerenderIntegration {
+  const meta = (html: string, property: string) =>
+    new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(
+      html,
+    )?.[1];
+  const decode = (text: string) =>
+    text
+      .replaceAll("&amp;", "&")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&gt;", ">");
+  return {
+    name: "open-graph-images",
+    async teardown({ pages, emitFile }) {
+      await Promise.all(
+        pages.filter(indexable).map(async (page) => {
+          // Home's title carries its tagline after " · ": the card shows it in place of the
+          // description, which repeats the name.
+          const [title = author, tagline] = decode(
+            meta(page.html, "og:title") ?? author,
+          ).split(" · ");
+          const description =
+            tagline ?? decode(meta(page.html, "og:description") ?? "");
+          const url = `${homepage.host}${pagePath(page.path)}`;
+          emitFile({
+            filename: ogImagePath(page.path),
+            contents: await ogImage({ title, description, url }),
+          });
+        }),
+      );
+    },
+  };
 }
 
 // For AI tools (llmstxt.org): each indexable page's Markdown twin beside it, and llms.txt

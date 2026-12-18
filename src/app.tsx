@@ -6,7 +6,7 @@ import { SiteHeader } from "./components/molecules/site-header";
 import { useGameRequested } from "./lib/game-requested";
 import { Preferences } from "@ui-sdk/solid/preferences";
 import { wallpaperPreference } from "./lib/wallpaper";
-import { markdownPath, pagePath } from "./meta";
+import { markdownPath, ogImagePath, pagePath } from "./meta";
 import { Router, paths } from "./router";
 import { site } from "./site";
 import { useViewTransitions } from "./view-transitions";
@@ -24,6 +24,7 @@ function RouteHead() {
     Boolean(info() && "date" in info()! && typeof info()!.date === "string");
   const description = () => info()?.description ?? site.description;
   const url = () => new URL(pagePath(location.pathname), site.url).href;
+  const ogImage = () => new URL(ogImagePath(location.pathname), site.url).href;
   return (
     <>
       <Title>{title()}</Title>
@@ -39,6 +40,13 @@ function RouteHead() {
       >
         <Link key="canonical" rel="canonical" href={url()} />
         <Meta property="og:url" content={url()} />
+        {/* Each indexed page's own card, 1200x630, generated at build. */}
+        <Meta property="og:image" content={ogImage()} />
+        <Meta property="og:image:width" content="1200" />
+        <Meta property="og:image:height" content="630" />
+        <Meta property="og:image:alt" content={pageTitle()} />
+        <Meta name="twitter:card" content="summary_large_image" />
+        <Meta name="twitter:image" content={ogImage()} />
         <Link
           key="alternate-md"
           rel="alternate"

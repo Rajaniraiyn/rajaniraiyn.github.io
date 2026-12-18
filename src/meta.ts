@@ -22,6 +22,10 @@ export const profiles = [
 // canonical, og:url, the sitemap and the head's keys agree between the prerender and the browser.
 export const pagePath = (pathname: string) => pathname.replace(/\/?$/, "/");
 
+// A page's Open Graph card, drawn at build (scripts/og-image.ts): `og/work-abacus.png`.
+export const ogImagePath = (pathname: string) =>
+  `og/${pagePath(pathname).split("/").filter(Boolean).join("-") || "home"}.png`;
+
 // A page's Markdown twin (llmstxt.org): a directory's `index.html.md`.
 export const markdownPath = (pathname: string) =>
   `${pagePath(pathname)}index.html.md`;

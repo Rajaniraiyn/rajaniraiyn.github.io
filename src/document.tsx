@@ -55,14 +55,8 @@ export default function Document(props: ParentProps) {
               <meta name="author" content={site.author} />
               <meta property="og:site_name" content={site.name} />
               <meta property="og:locale" content="en_US" />
-              <meta property="og:image" content={site.image} />
-              <meta property="og:image:width" content="512" />
-              <meta property="og:image:height" content="512" />
-              <meta property="og:image:alt" content={site.imageAlt} />
-              <meta name="twitter:card" content="summary" />
               <meta name="twitter:site" content={site.handle} />
               <meta name="twitter:creator" content={site.handle} />
-              <meta name="twitter:image" content={site.image} />
               <title>{site.title}</title>
             </>
           )}
