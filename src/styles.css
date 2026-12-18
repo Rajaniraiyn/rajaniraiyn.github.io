@@ -3,6 +3,9 @@
 /* Preflight's box and border reset, below ui-sdk so its component borders still apply. Border
    boxes, because Tailwind's sizes assume them (w-full with padding would overflow); and without
    the border reset, border-dashed or divide-* would draw every side at the UA's "medium" width. */
+/* Styles that apply while a backdrop wallpaper is saved (src/lib/wallpaper.ts). */
+@custom-variant with-wallpaper (:root[data-wallpaper]:not([data-wallpaper="none"]) &);
+
 @layer reset {
   *,
   ::before,

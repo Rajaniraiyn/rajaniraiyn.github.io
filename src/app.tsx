@@ -3,9 +3,9 @@ import { useLocation, useRouteMatches } from "@solidjs/router";
 import { Loading, onSettled, Show } from "solid-js";
 import { SiteFooter } from "./components/molecules/site-footer";
 import { SiteHeader } from "./components/molecules/site-header";
-import { findWallpaper } from "./data/wallpapers";
 import { createHydrated } from "./lib/hydrated";
-import { createStored, FAVORITE_WALLPAPER_KEY } from "./lib/stored";
+import { Preferences } from "@ui-sdk/solid/preferences";
+import { wallpaperPreference } from "./lib/wallpaper";
 import { markdownPath, pagePath } from "./meta";
 import { Router, paths } from "./router";
 import { site } from "./site";
@@ -50,21 +50,16 @@ function RouteHead() {
   );
 }
 
-/** A saved wallpaper, faint and pixelated behind the whole page. */
-function Backdrop(props: { src: string | undefined }) {
+/**
+ * A saved wallpaper, faint and pixelated behind the whole page. Painted by CSS from the
+ * `data-wallpaper` attribute (src/lib/wallpaper.ts), so it's there from the first frame.
+ */
+function Backdrop() {
   return (
-    <Show when={props.src}>
-      {(src) => (
-        <div
-          aria-hidden="true"
-          class="pointer-events-none fixed inset-0 -z-10 bg-cover bg-center opacity-25 [image-rendering:pixelated]"
-          style={{
-            "background-image": `url(${src()})`,
-            "view-transition-name": "backdrop",
-          }}
-        />
-      )}
-    </Show>
+    <div
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 -z-10 hidden bg-(image:--wallpaper) bg-cover bg-center opacity-25 [view-transition-name:backdrop] [image-rendering:pixelated] with-wallpaper:block"
+    />
   );
 }
 
@@ -74,11 +69,6 @@ export default function App() {
       {(route) => {
         useViewTransitions();
         const location = useLocation();
-        const [saved] = createStored<string | null>(
-          FAVORITE_WALLPAPER_KEY,
-          null,
-        );
-        const wallpaper = () => findWallpaper(saved());
         const hydrated = createHydrated();
         const isHome = () => pagePath(location.pathname) === paths();
         onSettled(() => {
@@ -104,18 +94,15 @@ export default function App() {
         return (
           <>
             <RouteHead />
-            <Backdrop src={wallpaper()?.src} />
+            <Preferences preferences={[wallpaperPreference]} />
+            <Backdrop />
             <a
               href="#content"
               class="sr-only z-50 rounded-md bg-background px-3 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:outline-2 focus:outline-ring"
             >
               Skip to content
             </a>
-            <SiteHeader
-              home={paths()}
-              isHome={isHome()}
-              centered={wallpaper() !== undefined}
-            />
+            <SiteHeader home={paths()} isHome={isHome()} />
             <div
               id="content"
               tabindex="-1"

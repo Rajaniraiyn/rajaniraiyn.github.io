@@ -7,12 +7,21 @@ import type { Href } from "../atoms/link";
 export const NAMES = ["Rajaniraiyn", "Raj", "Rajagiri"] as const;
 
 /** The concave corner that joins the name tab to the page edge it hangs from. */
-function CornerCutout(props: { flip?: boolean }) {
+function CornerCutout(props: {
+  flip?: boolean;
+  /** Shown only with a wallpaper saved, or only without one; always when unset. */
+  only?: "wallpaper" | "plain";
+}) {
   return (
     <svg
       viewBox="0 0 30 30"
       aria-hidden="true"
-      class={cn("size-7 shrink-0 fill-background", props.flip && "rotate-90")}
+      class={cn(
+        "size-7 shrink-0 fill-background",
+        props.flip && "rotate-90",
+        props.only === "wallpaper" && "hidden with-wallpaper:block",
+        props.only === "plain" && "with-wallpaper:hidden",
+      )}
     >
       <path d="M30 0H0V30C0 13.431 13.431 0 30 0Z" />
     </svg>
@@ -24,11 +33,7 @@ function CornerCutout(props: { flip?: boolean }) {
  * through Rajaniraiyn, Raj and Rajagiri when pressed; elsewhere the whole bar leads home.
  * With a backdrop wallpaper saved, the tab centers and curves on both sides.
  */
-export function SiteHeader(props: {
-  home: Href;
-  isHome: boolean;
-  centered: boolean;
-}) {
+export function SiteHeader(props: { home: Href; isHome: boolean }) {
   const navigate = useNavigate();
   const [index, setIndex] = createSignal(0);
   const name = () => NAMES[index()]!;
@@ -46,16 +51,10 @@ export function SiteHeader(props: {
     >
       <div class="h-1 w-full bg-background" />
       <div class="mx-auto max-w-3xl">
-        <div class={cn("flex", props.centered && "justify-center")}>
-          <Show when={props.centered}>
-            <CornerCutout flip />
-          </Show>
-          <div
-            class={cn(
-              "site-name bg-background py-3 pr-4 pl-2",
-              props.centered ? "rounded-b-4xl px-4" : "rounded-br-4xl",
-            )}
-          >
+        {/* Centered with both corners curved while a wallpaper is saved: CSS, from the first frame. */}
+        <div class="flex with-wallpaper:justify-center">
+          <CornerCutout flip only="wallpaper" />
+          <div class="site-name rounded-br-4xl bg-background py-3 pr-4 pl-2 with-wallpaper:rounded-b-4xl with-wallpaper:px-4">
             <Show
               when={props.isHome}
               fallback={
@@ -82,9 +81,7 @@ export function SiteHeader(props: {
           </div>
           <CornerCutout />
         </div>
-        <Show when={!props.centered}>
-          <CornerCutout />
-        </Show>
+        <CornerCutout only="plain" />
       </div>
     </header>
   );

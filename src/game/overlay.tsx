@@ -6,15 +6,15 @@ import { Button } from "@/components/atoms/button";
 import { Icon, type IconName } from "@/components/atoms/icon";
 import { Kbd } from "@/components/atoms/kbd";
 import { Modal } from "@/components/molecules/modal";
-import { findWallpaper, SUMMIT_WALLPAPER_ID } from "@/data/wallpapers";
+import { SUMMIT_WALLPAPER_ID } from "@/data/wallpapers";
 import {
   createStored,
-  FAVORITE_WALLPAPER_KEY,
   GAME_MUSIC_KEY,
   GAME_PROGRESS_KEY,
   GAME_SOUND_KEY,
   store,
 } from "@/lib/stored";
+import { saveWallpaper, useWallpaper } from "@/lib/wallpaper";
 import { celebrate } from "./confetti";
 import { type Controls, createEngine, type Engine, type Pose } from "./engine";
 import { PLATFORM_ENTER } from "./platform";
@@ -76,10 +76,7 @@ const HELP: readonly (readonly [string, readonly string[]])[] = [
 export function GameOverlay() {
   const [, setSearch] = useSearchParams();
   const [completed] = createStored(GAME_PROGRESS_KEY, false);
-  const [favorite, setFavorite] = createStored<string | null>(
-    FAVORITE_WALLPAPER_KEY,
-    null,
-  );
+  const favorite = useWallpaper();
   const [intro, setIntro] = createSignal(true);
   const [summit, setSummit] = createSignal(false);
   const [running, setRunning] = createSignal(false);
@@ -205,7 +202,7 @@ export function GameOverlay() {
   // view transition (motion.css). Without the API, or with reduced motion, it just appears.
   const revealReward = (event: MouseEvent) => {
     const apply = () => {
-      setFavorite(SUMMIT_WALLPAPER_ID);
+      saveWallpaper(SUMMIT_WALLPAPER_ID);
       flush();
     };
     if (!("startViewTransition" in document) || reducedMotion) return apply();
@@ -294,7 +291,7 @@ export function GameOverlay() {
         description="You climbed from the footer all the way to the top. Take the view with you, or keep wandering."
       >
         <div class="grid gap-2">
-          <Show when={findWallpaper(favorite())?.id !== SUMMIT_WALLPAPER_ID}>
+          <Show when={favorite()?.id !== SUMMIT_WALLPAPER_ID}>
             <Button variant="outline" size="lg" onClick={revealReward}>
               <Icon name="heart" class="size-4" />
               Set summit wallpaper

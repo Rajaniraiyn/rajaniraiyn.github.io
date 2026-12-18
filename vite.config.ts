@@ -115,6 +115,9 @@ function criticalStyles(): PrerenderIntegration {
         // The page's @font-face rules go inline with the rest, and its fonts get a preload, so
         // text paints in Geist Mono and headings in Departure Mono, not a fallback that swaps.
         inlineFonts: true,
+        // Rules keyed on the saved wallpaper match nothing at build time (the attribute is set in
+        // the browser, before the first paint), so keep them in the critical CSS explicitly.
+        allowRules: [/data-wallpaper/],
         preloadFonts: true,
         logLevel: "warn",
         logger: { ...console, warn: warnUnlessRelativeHas },

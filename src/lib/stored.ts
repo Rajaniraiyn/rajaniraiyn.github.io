@@ -47,7 +47,6 @@ export function createStored<T>(key: string, fallback: T) {
   return [value, (next: T) => store(key, next)] as const;
 }
 
-export const FAVORITE_WALLPAPER_KEY = "favorite-wallpaper";
 export const GAME_PROGRESS_KEY = "game-progress";
 export const GAME_SOUND_KEY = "game-sound";
 export const GAME_MUSIC_KEY = "game-music";

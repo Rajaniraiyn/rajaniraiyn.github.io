@@ -2,6 +2,7 @@ import { HydrationScript, isServer, NoHydration } from "@solidjs/web";
 import type { ParentProps } from "solid-js";
 import favicon from "./assets/favicon.svg?no-inline";
 import { legacyHashPath } from "./lib/legacy-hash";
+import { migrationScript, wallpaperCss } from "./lib/wallpaper";
 import { site } from "./site";
 
 export default function Document(props: ParentProps) {
@@ -39,6 +40,11 @@ export default function Document(props: ParentProps) {
               <script
                 innerHTML={`var p=(${legacyHashPath})(location.hash,${JSON.stringify(import.meta.env.BASE_URL)});if(p)location.replace(p)`}
               />
+              {/* The saved backdrop, before the first paint: older saved forms become the plain id
+                  here, the preferences script in <body> puts it on <html>, and these rules
+                  give each id its image. */}
+              <script innerHTML={migrationScript} />
+              <style id="wallpapers" innerHTML={wallpaperCss} />
               <link rel="icon" type="image/svg+xml" href={favicon} />
               <link
                 rel="alternate"

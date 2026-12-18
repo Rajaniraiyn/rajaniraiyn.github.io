@@ -2,9 +2,9 @@ import { useNavigate, useSearchParams } from "@solidjs/router";
 import { For } from "solid-js";
 import { PillLink } from "@/components/atoms/pill-link";
 import { WallpaperViewer } from "@/components/molecules/wallpaper-viewer";
-import { findWallpaper, wallpapers } from "@/data/wallpapers";
+import { wallpapers } from "@/data/wallpapers";
 import { createHydrated } from "@/lib/hydrated";
-import { createStored, FAVORITE_WALLPAPER_KEY } from "@/lib/stored";
+import { saveWallpaper, useWallpaper } from "@/lib/wallpaper";
 import { paths } from "@/router";
 
 export const route = {
@@ -18,10 +18,7 @@ export const route = {
 export default function WallOfPapers() {
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams<{ i?: string }>();
-  const [saved, save] = createStored<string | null>(
-    FAVORITE_WALLPAPER_KEY,
-    null,
-  );
+  const saved = useWallpaper();
 
   const hydrated = createHydrated();
   const index = () => {
@@ -79,7 +76,7 @@ export default function WallOfPapers() {
                 >
                   View Full
                 </span>
-                {findWallpaper(saved())?.id === wallpaper.id && (
+                {saved()?.id === wallpaper.id && (
                   <span class="absolute top-2 right-2 rounded-full bg-scrim px-2 py-0.5 text-[0.625rem] text-scrim-foreground">
                     Backdrop
                   </span>
@@ -92,7 +89,7 @@ export default function WallOfPapers() {
       <WallpaperViewer
         wallpaper={index() === undefined ? undefined : wallpapers[index()!]}
         position={`${(index() ?? 0) + 1} / ${wallpapers.length}`}
-        saved={findWallpaper(saved())?.id === wallpapers[index() ?? -1]?.id}
+        saved={saved()?.id === wallpapers[index() ?? -1]?.id}
         onStep={(by) =>
           open(((index() ?? 0) + by + wallpapers.length) % wallpapers.length)
         }
@@ -100,7 +97,7 @@ export default function WallOfPapers() {
         onSave={() => {
           const wallpaper = wallpapers[index() ?? -1];
           if (!wallpaper) return;
-          save(wallpaper.id);
+          saveWallpaper(wallpaper.id);
           navigate(paths());
         }}
       />
