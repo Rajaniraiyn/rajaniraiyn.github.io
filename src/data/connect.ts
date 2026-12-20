@@ -16,12 +16,13 @@ export const socials: readonly SocialLink[] = [
     href: "https://github.com/rajaniraiyn",
     description: "Code and upstream PRs",
   },
-  {
-    icon: "github",
-    name: "GitHub Sponsors",
-    href: "https://github.com/sponsors/Rajaniraiyn",
-    description: "Support the open source work",
-  },
+  // Hidden for now.
+  // {
+  //   icon: "github",
+  //   name: "GitHub Sponsors",
+  //   href: "https://github.com/sponsors/Rajaniraiyn",
+  //   description: "Support the open source work",
+  // },
   {
     icon: "linkedin",
     name: "LinkedIn",
