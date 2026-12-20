@@ -34,6 +34,33 @@ export const projects: Project[] = [
     ],
   },
   {
+    name: "svelte-sound",
+    github: "https://github.com/Rajaniraiyn/svelte-sound",
+    website: "https://www.npmjs.com/package/svelte-sound",
+    badge: "Svelte 5 · 64★ · 20K+ dl",
+    startDate: "2022-11-01",
+    endDate: "Present",
+    description:
+      "Sound effects for Svelte UI interactions. Rebuilt for Svelte 5 and published through npm trusted publishing (OIDC).",
+    details: [
+      "Loads Howler on demand, so it is safe with SSR and partial hydration and the audio stays declarative.",
+    ],
+  },
+  {
+    name: "React Alien Signals",
+    github: "https://github.com/Rajaniraiyn/react-alien-signals",
+    website: "https://www.npmjs.com/package/react-alien-signals",
+    badge: "React 19 · 71★ · 12K+ dl",
+    startDate: "2024-12-01",
+    endDate: "Present",
+    description:
+      "React 19 hooks for Alien Signals, safe under concurrent rendering. CI checks them against React Compiler and for SSR effect leaks.",
+    details: [
+      "Includes useSignalSelector, useDeferredSignalValue, commit-gated useSignalScope, and signal effects for the insertion, layout, and passive phases.",
+      "batch() collapses intermediate computed and effect updates, which React's render-only batching can't do.",
+    ],
+  },
+  {
     name: "jzon-rs",
     github: "https://github.com/Rajaniraiyn/jzon-rs",
     website: "https://crates.io/crates/jzon-rs",
@@ -64,20 +91,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    name: "React Alien Signals",
-    github: "https://github.com/Rajaniraiyn/react-alien-signals",
-    website: "https://www.npmjs.com/package/react-alien-signals",
-    badge: "React 19 · 71★ · 12K+ dl",
-    startDate: "2024-12-01",
-    endDate: "Present",
-    description:
-      "React 19 hooks for Alien Signals, safe under concurrent rendering. CI checks them against React Compiler and for SSR effect leaks.",
-    details: [
-      "Includes useSignalSelector, useDeferredSignalValue, commit-gated useSignalScope, and signal effects for the insertion, layout, and passive phases.",
-      "batch() collapses intermediate computed and effect updates, which React's render-only batching can't do.",
-    ],
-  },
-  {
     name: "caffeinate",
     github: "https://github.com/Rajaniraiyn/caffeinate",
     website: "https://github.com/Rajaniraiyn/caffeinate/releases",
@@ -88,19 +101,6 @@ export const projects: Project[] = [
       "Keep-awake CLI and library in Rust. Same flags as macOS caffeinate, implemented natively on Windows, Linux (zbus/D-Bus), and macOS (objc2).",
     details: [
       "14 release artifacts per tag with SHA-256 manifests: Windows x64/ARM64 MSI and portable builds, Linux glibc/musl archives, DEB and RPM packages, and macOS binaries.",
-    ],
-  },
-  {
-    name: "svelte-sound",
-    github: "https://github.com/Rajaniraiyn/svelte-sound",
-    website: "https://www.npmjs.com/package/svelte-sound",
-    badge: "Svelte 5 · 64★ · 20K+ dl",
-    startDate: "2022-11-01",
-    endDate: "Present",
-    description:
-      "Sound effects for Svelte UI interactions. Rebuilt for Svelte 5 and published through npm trusted publishing (OIDC).",
-    details: [
-      "Loads Howler on demand, so it is safe with SSR and partial hydration and the audio stays declarative.",
     ],
   },
   {
